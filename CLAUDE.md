@@ -41,4 +41,5 @@
 ## Git
 - GitHub：`aa38aa38-oss/I-Ching`。第一版在分支 `claude/compassionate-turing-ta3k5p`，尚未合併到 `main`。
 - GitHub Pages 已開啟（2026-12-21）：<https://aa38aa38-oss.github.io/I-Ching/>，來源是分支 `claude/compassionate-turing-ta3k5p` 的根目錄。推上這個分支就會自動更新網站。
+- **每次更新完成後，自行提交並推上 GitHub**（使用者的指示，不用再問）。
 - 本地資料夾：`C:\Users\aa37a\Downloads\I-Ching`。同步方式見 `本地同步說明.md`。
