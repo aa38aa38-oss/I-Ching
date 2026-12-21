@@ -50,27 +50,37 @@
   // ---------- 經文區塊 ----------
   function focusKey(f) { return `${f.hex.n}-${f.part}-${f.line ?? ""}`; }
 
+  // 白話解釋與生活例子（js/data/plain.js）。pair 是 [白話, 例子]，或只有白話的字串。
+  function plainBox(pair) {
+    if (!pair) return "";
+    const [say, eg] = Array.isArray(pair) ? pair : [pair, ""];
+    return `<div class="plain"><p><span class="pl">白話</span>${esc(say)}</p>${eg ? `<p class="eg"><span class="pl">例子</span>${esc(eg)}</p>` : ""}</div>`;
+  }
+
   function textBlock(hex, { moving = [], focus = null, open = true } = {}) {
     const P = new Set((focus?.primary || []).map(focusKey));
     const S = new Set((focus?.secondary || []).map(focusKey));
     const cls = k => (P.has(k) ? "hl-primary" : S.has(k) ? "hl-secondary" : "");
     const jk = `${hex.n}-judgment-`;
+    const pl = (window.PLAIN || {})[hex.n] || {};
     const lines = hex.lines.map((L, i) => ({ L, i })).reverse().map(({ L, i }) => {
       const k = `${hex.n}-line-${i}`;
       return `<div class="line-text ${moving.includes(i) ? "is-moving" : ""} ${cls(k)}">
         <div class="lt-head"><span class="lbl">${L.label}</span>${moving.includes(i) ? '<span class="tag">變爻</span>' : ""}</div>
         <div class="lt-body">${esc(L.text)}</div>
+        ${plainBox((pl.l || [])[i])}
         <div class="lt-xiang"><span>小象</span>${esc(L.xiang)}</div>
       </div>`;
     }).join("");
     const use = hex.use ? `<div class="line-text ${cls(`${hex.n}-use-`)}">
         <div class="lt-head"><span class="lbl">${hex.use.label}</span></div>
         <div class="lt-body">${esc(hex.use.text)}</div>
+        ${plainBox(pl.u)}
         <div class="lt-xiang"><span>小象</span>${esc(hex.use.xiang)}</div></div>` : "";
     return `<details class="scripture" ${open ? "open" : ""}>
       <summary>${hex.name}卦（${Yi.fullName(hex)}）經文</summary>
-      <div class="judg ${cls(jk)}"><span class="lbl">卦辭</span><p>${hex.name}：${esc(hex.judgment)}</p></div>
-      <div class="dxiang"><span class="lbl">大象</span><p>象曰：${esc(hex.xiang)}</p></div>
+      <div class="judg ${cls(jk)}"><span class="lbl">卦辭</span><p>${hex.name}：${esc(hex.judgment)}</p>${plainBox(pl.j)}</div>
+      <div class="dxiang"><span class="lbl">大象</span><p>象曰：${esc(hex.xiang)}</p>${plainBox(pl.x)}</div>
       <div class="lines">${lines}${use}</div>
     </details>`;
   }
@@ -90,7 +100,7 @@
       <div class="result">
         <div class="meta">
           ${rec.question ? `<div class="q">問：${esc(rec.question)}</div>` : ""}
-          <div class="who">${rec.subject === "other" ? `幫 ${esc(rec.subjectName || "他人")} 占` : "自占"}${rec.practice ? "・練習" : ""}・${new Date(rec.time).toLocaleString("zh-TW")}・${esc(rec.methodName)}</div>
+          <div class="who">${rec.subject === "other" ? `幫 ${esc(rec.subjectName || "他人")} 占・` : ""}${rec.practice ? "練習・" : ""}${new Date(rec.time).toLocaleString("zh-TW")}・${esc(rec.methodName)}</div>
         </div>
         <div class="hexpair">
           ${hexCard(c.ben, c.moving, "本卦")}
@@ -138,19 +148,12 @@
   function leaveMethod() { if (activeMethod?.unmount) activeMethod.unmount(); activeMethod = null; }
 
   function viewDivine() {
-    const last = Store.get("yi.lastForm", { subject: "self", practice: false, method: "coins" });
+    const last = Store.get("yi.lastForm", { practice: false, method: "coins" });
     app.innerHTML = `
       <section class="card">
         <h2>起卦</h2>
         <label class="field"><span>所問之事</span>
           <textarea id="q" rows="3" placeholder="例如：這次換工作是否順利？（一次只問一件事，問得越具體越好）"></textarea></label>
-        <div class="field"><span>為誰占卜</span>
-          <div class="seg">
-            <button class="seg-btn ${last.subject === "self" ? "active" : ""}" data-subject="self">自己</button>
-            <button class="seg-btn ${last.subject === "other" ? "active" : ""}" data-subject="other">幫別人</button>
-          </div>
-          <input id="sname" class="${last.subject === "other" ? "" : "hidden"}" placeholder="對方的稱呼" value="${esc(last.subjectName || "")}">
-        </div>
         <label class="check"><input type="checkbox" id="practice" ${last.practice ? "checked" : ""}> 這是練習（紀錄裡會標示「練習」）</label>
       </section>
       <section class="card">
@@ -164,12 +167,7 @@
         <button class="btn primary big" id="start">開始起卦</button>
       </section>`;
 
-    let subject = last.subject, method = window.METHODS.find(m => m.id === last.method && m.available) ? last.method : "coins";
-    app.querySelectorAll("[data-subject]").forEach(b => b.addEventListener("click", () => {
-      subject = b.dataset.subject;
-      app.querySelectorAll("[data-subject]").forEach(x => x.classList.toggle("active", x === b));
-      app.querySelector("#sname").classList.toggle("hidden", subject !== "other");
-    }));
+    let method = window.METHODS.find(m => m.id === last.method && m.available) ? last.method : "coins";
     app.querySelectorAll(".method:not(.disabled)").forEach(b => b.addEventListener("click", () => {
       method = b.dataset.id;
       app.querySelectorAll(".method").forEach(x => x.classList.toggle("active", x === b));
@@ -177,12 +175,10 @@
     app.querySelector("#start").addEventListener("click", () => {
       const form = {
         question: app.querySelector("#q").value.trim(),
-        subject,
-        subjectName: app.querySelector("#sname").value.trim(),
         practice: app.querySelector("#practice").checked,
         method
       };
-      Store.set("yi.lastForm", { subject, subjectName: form.subjectName, practice: form.practice, method });
+      Store.set("yi.lastForm", { practice: form.practice, method });
       startCasting(form);
     });
   }
@@ -212,7 +208,7 @@
         const rec = {
           id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
           time: Date.now(), values, methodId: m.id, methodName: m.name,
-          question: form.question, subject: form.subject, subjectName: form.subjectName, practice: form.practice,
+          question: form.question, practice: form.practice,
           note: "", outcome: ""
         };
         Store.saveRecord(rec);
@@ -363,7 +359,9 @@
         return {
           prompt: `<div class="qfig">${hexFigure(ans.bits)}</div><p>這是哪一卦？</p>`,
           options: opts.map(h => ({ label: `${h.name}（${Yi.fullName(h)}）`, correct: h === ans })),
-          explain: `第 ${ans.n} 卦 ${Yi.fullName(ans)}：上${Yi.trigrams(ans).upper.name}下${Yi.trigrams(ans).lower.name}。`
+          explain: `第 ${ans.n} 卦 ${Yi.fullName(ans)}：上${Yi.trigrams(ans).upper.name}下${Yi.trigrams(ans).lower.name}。卦辭：${ans.judgment}`,
+          plain: ((window.PLAIN || {})[ans.n] || {}).j,
+          link: `#/hex/${ans.n}`
         };
       }
     },
@@ -398,12 +396,13 @@
       name: "爻辭出處", desc: "讀一條爻辭，猜猜它出自哪一卦。",
       make() {
         const ans = pick(window.HEXAGRAMS);
-        const L = pick(ans.lines);
+        const li = Math.floor(Math.random() * 6), L = ans.lines[li];
         const opts = shuffle([ans, ...shuffle(window.HEXAGRAMS.filter(h => h !== ans)).slice(0, 3)]);
         return {
           prompt: `<blockquote class="qtext">${esc(L.label)}：${esc(L.text)}</blockquote><p>這條爻辭出自哪一卦？</p>`,
           options: opts.map(h => ({ label: `${h.name}（${Yi.fullName(h)}）`, correct: h === ans })),
           explain: `出自第 ${ans.n} 卦 ${ans.name}・${L.label}。小象：${L.xiang}`,
+          plain: (((window.PLAIN || {})[ans.n] || {}).l || [])[li],
           link: `#/hex/${ans.n}`
         };
       }
@@ -455,7 +454,7 @@
         all[id] = { right: (all[id]?.right || 0) + (o.correct ? 1 : 0), total: (all[id]?.total || 0) + 1 };
         Store.set("yi.scores", all);
         const ex = app.querySelector(".explain");
-        ex.innerHTML = `<b>${o.correct ? "答對了！" : "再想想。"}</b> ${esc(q.explain)}${q.link ? ` <a href="${q.link}">看全卦 →</a>` : ""}`;
+        ex.innerHTML = `<b>${o.correct ? "答對了！" : "再想想。"}</b> ${esc(q.explain)}${q.link ? ` <a href="${q.link}">看全卦 →</a>` : ""}${plainBox(q.plain)}`;
         ex.classList.remove("hidden");
         app.querySelector(".next").classList.remove("hidden");
       }));
@@ -466,14 +465,15 @@
 
   // ---------- 紀錄 ----------
   function viewRecords() {
-    const filter = Store.get("yi.recFilter", "all");
+    let filter = Store.get("yi.recFilter", "all");
+    if (!["all", "real", "practice"].includes(filter)) filter = "all";
     const all = Store.records();
-    const list = all.filter(r => filter === "all" || (filter === "self" && r.subject === "self" && !r.practice) || (filter === "other" && r.subject === "other" && !r.practice) || (filter === "practice" && r.practice));
+    const list = all.filter(r => filter === "all" || (filter === "real" && !r.practice) || (filter === "practice" && r.practice));
     app.innerHTML = `
       <section class="card">
         <h2>占卜紀錄</h2>
         <div class="seg filters">
-          ${[["all", "全部"], ["self", "自占"], ["other", "幫別人"], ["practice", "練習"]].map(([k, n]) => `<button class="seg-btn ${k === filter ? "active" : ""}" data-f="${k}">${n}</button>`).join("")}
+          ${[["all", "全部"], ["real", "正式"], ["practice", "練習"]].map(([k, n]) => `<button class="seg-btn ${k === filter ? "active" : ""}" data-f="${k}">${n}</button>`).join("")}
         </div>
         ${list.length ? `<ul class="reclist">${list.map(r => { const c = Yi.cast(r.values); return `
           <li data-id="${r.id}">

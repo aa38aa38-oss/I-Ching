@@ -1,11 +1,12 @@
 // 離線快取：安裝到手機主畫面後，沒有網路也能卜卦。
 // 修改任何檔案後，把 VERSION 加一，手機才會抓到新版。
-const VERSION = "yi-v1";
+const VERSION = "yi-v5";
 const FILES = [
   "./", "index.html", "css/style.css", "manifest.webmanifest",
-  "js/data/hexagrams.js", "js/data/basics.js", "js/core.js",
+  "js/data/hexagrams.js", "js/data/basics.js", "js/data/plain.js", "js/core.js",
   "js/methods/index.js", "js/methods/coins.js", "js/methods/upcoming.js", "js/app.js",
-  "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"
+  "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",
+  "fonts/LXGWWenKaiTC-Regular.woff", "fonts/LXGWWenKaiTC-Bold.woff"
 ];
 
 self.addEventListener("install", e => {

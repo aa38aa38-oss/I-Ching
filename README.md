@@ -44,3 +44,9 @@ sw.js, manifest.webmanifest   離線使用與「加入主畫面」
 
 卦辭、爻辭與象傳為公有領域的《周易》古籍原文。
 本專案從 npm 套件 `iching-shifa` 內的簡體文字擷取，轉為繁體，再逐卦人工校對。如果發現錯字，歡迎修正 `js/data/hexagrams.js`。
+
+## 字體
+
+全站使用霞鶩文楷 TC（`fonts/`，SIL OFL 授權）。為了讓檔案變小，字體檔只收錄 App 裡出現的字（約 1300 字）。使用者自己輸入的字如果不在裡面，那幾個字會用手機內建字體顯示。
+
+新增文字後如果有字顯示成別的字體，要重新精簡字體檔：從 Google Fonts 的 GitHub（`google/fonts` 的 `ofl/lxgwwenkaitc/`）下載 `LXGWWenKaiTC-Regular.ttf` 和 `LXGWWenKaiTC-Bold.ttf`，收集 `index.html`、`js/` 和 `css/` 裡出現的所有字，用 fontTools 的 `pyftsubset --flavor=woff` 重新產生 `fonts/` 裡的兩個檔案，再把 `sw.js` 的 `VERSION` 加一。

@@ -14,12 +14,17 @@
   font-size: 17px;
 }
 
+/* 霞鶩文楷 TC（SIL OFL 授權，見 fonts/OFL.txt）。只收錄 App 用到的字；
+   新增文字後如果出現別的字體，要重新精簡字體檔（見 README）。 */
+@font-face { font-family: "Yi Kai"; src: url("../fonts/LXGWWenKaiTC-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Yi Kai"; src: url("../fonts/LXGWWenKaiTC-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: "Noto Serif TC", "Source Han Serif TC", "PMingLiU", "Songti TC", serif;
+  font-family: "Yi Kai", "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", "BiauKai", serif;
   line-height: 1.7;
   -webkit-tap-highlight-color: transparent;
   padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
@@ -158,6 +163,12 @@ textarea, input:not([type]), input[type=text], .search {
 .line-text.is-moving { background: #fbefe9; }
 .lt-head { display: flex; align-items: center; gap: .4rem; }
 .lt-body { font-size: 1.05rem; }
+.plain { margin: .35rem 0 .2rem; padding: .5rem .7rem; background: #f6efe0; border-radius: 10px; font-size: .97rem; line-height: 1.75; }
+.plain p { margin: 0; }
+.plain p + p { margin-top: .35rem; }
+.plain .eg { color: #5a4a3c; }
+.pl { display: inline-block; font-size: .72rem; color: #fff; background: #8a6d3b; border-radius: 5px; padding: 0 .35rem; margin-right: .4rem; vertical-align: .1em; }
+.plain .eg .pl { background: #4f7a5a; }
 .lt-xiang { font-size: .88rem; color: var(--muted); }
 .lt-xiang span { font-size: .7rem; border: 1px solid var(--muted); border-radius: 4px; padding: 0 .3rem; margin-right: .35rem; }
 .tag { font-size: .72rem; background: var(--red); color: #fff; border-radius: 5px; padding: 0 .35rem; }
