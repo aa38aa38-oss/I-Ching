@@ -1,17 +1,28 @@
 // 三枚銅錢法（火珠林法）
-// 「模擬擲幣」：在畫面上擲三枚銅錢，共六次，由下往上成卦。
+// 「模擬擲幣」：照傳統擲法——三枚銅錢合在掌心搖動，再撒到桌布上，共六次，由下往上成卦。
 // 「實體銅錢」：自己用真的銅錢擲，再把每次的結果點進來。
+//
+// 立體銅錢：正反面是 Gemini 生成的乾隆通寶照片（字面＝2、滿文背面＝3），
+// 中間疊 10 圈銅邊（img/coin-edge.webp）做出真實厚度，翻轉時看得到側邊。
+// 桌布是一個傾斜的 3D 平面，每次擲錢鏡頭角度都不同；銅錢沿著桌面法線（z）飛起、翻滾、落下、晃動停住。
 (function () {
   const VAL = window.Yi.VALUE_INFO;
+  const SIZE = 84;          // 銅錢直徑（px）
+  const THICK = 6;          // 銅錢厚度（px）
+  const RIMS = 10;          // 側邊疊幾層
 
-  // 銅錢用 Gemini 生成的寫實乾隆通寶照片：正面有字（字＝2），背面是滿文（背＝3）。
   function coinHTML(i) {
+    const rims = Array.from({ length: RIMS }, (_, k) => {
+      const z = -THICK / 2 + (THICK * (k + .5)) / RIMS;
+      return `<i class="rim" style="transform: translateZ(${z.toFixed(2)}px)"></i>`;
+    }).join("");
     return `
       <div class="coin-shadow" data-i="${i}"></div>
       <div class="coin" data-i="${i}">
         <div class="coin-inner">
-          <img class="coin-face coin-front" src="img/coin-front.webp" alt="字面" draggable="false">
-          <img class="coin-face coin-back" src="img/coin-back.webp" alt="背面" draggable="false">
+          ${rims}
+          <div class="coin-face coin-front" style="transform: translateZ(${THICK / 2}px)"><i class="sheen"></i></div>
+          <div class="coin-face coin-back" style="transform: rotateX(180deg) translateZ(${THICK / 2}px)"><i class="sheen"></i></div>
         </div>
       </div>`;
   }
@@ -26,6 +37,7 @@
     </div>`;
   }
 
+  const rnd = (a, b) => a + Math.random() * (b - a);
   let state = null;
 
   window.registerMethod({
@@ -35,7 +47,7 @@
     available: true,
 
     mount(container, { onComplete }) {
-      state = { values: [], busy: false, mode: "sim", timers: [] };
+      state = { values: [], busy: false, shaking: false, mode: "sim", timers: [] };
 
       container.innerHTML = `
         <div class="coins-method">
@@ -45,8 +57,11 @@
           </div>
 
           <div class="mode-sim">
-            <p class="hint">像真的擲錢一樣：心中默念所問之事，<b>按住按鈕</b>（或按住紅布）把三枚銅錢合在掌心搖動，<b>放開</b>就撒到布上。共擲六次，由初爻（最下）排到上爻。</p>
-            <div class="coin-tray">${[0, 1, 2].map(coinHTML).join("")}<div class="tray-tip">按住搖錢，放開擲出</div></div>
+            <p class="hint">像真的擲錢一樣：心中默念所問之事，<b>按住按鈕</b>（或按住桌布）把三枚銅錢合在掌心搖動，<b>放開</b>就撒到布上。共擲六次，由初爻（最下）排到上爻。</p>
+            <div class="coin-tray">
+              <div class="table">${[0, 1, 2].map(coinHTML).join("")}</div>
+              <div class="tray-tip">按住搖錢，放開擲出</div>
+            </div>
             <div class="toss-result" aria-live="polite">&nbsp;</div>
             <button class="btn primary big toss-btn">按住搖錢，放開擲出（第 1 爻）</button>
           </div>
@@ -68,38 +83,60 @@
       const $ = s => container.querySelector(s);
       const coins = [...container.querySelectorAll(".coin")];
       const shadows = [...container.querySelectorAll(".coin-shadow")];
-      const tray = $(".coin-tray"), tip = $(".tray-tip");
-      const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const SIZE = 84;
-      // 每枚銅錢目前停在哪裡（相對紅布左上角），與目前朝上的面
-      const pos = [0, 1, 2].map(() => ({ x: 0, y: 0, rz: 0, ry: 0 }));
-
-      function trayBox() { return { w: tray.clientWidth, h: tray.clientHeight }; }
-      function place(i, p) {
-        coins[i].style.transform = `translate(${p.x}px, ${p.y}px) rotateZ(${p.rz}deg) rotateY(${p.ry}deg)`;
-        shadows[i].style.transform = `translate(${p.x + 3}px, ${p.y + 6}px) scale(1)`;
-        shadows[i].style.opacity = ".9";
-      }
-      function layoutIdle() {
-        const { w, h } = trayBox();
-        const gap = Math.min(110, (w - SIZE) / 3);
-        [0, 1, 2].forEach(i => {
-          Object.assign(pos[i], { x: w / 2 - SIZE / 2 + (i - 1) * gap, y: h / 2 - SIZE / 2 - 14, rz: [-8, 4, 12][i] });
-          place(i, pos[i]);
-        });
-      }
-      // 三枚錢落點：左中右各一區，加一點隨機，避免重疊
-      function landingSpots() {
-        const { w, h } = trayBox();
-        const zone = (w - 24) / 3;
-        return [0, 1, 2].map(i => ({
-          x: 12 + zone * i + Math.random() * Math.max(0, zone - SIZE),
-          y: 14 + Math.random() * Math.max(0, h - SIZE - 44),
-          rz: Math.round(Math.random() * 360 - 180)
-        })).sort(() => Math.random() - .5);
-      }
+      const tray = $(".coin-tray"), table = $(".table"), tip = $(".tray-tip");
       const tossBtn = $(".toss-btn");
       const result = $(".toss-result");
+      const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // 每枚銅錢在桌面上的狀態：x、y（桌面座標）、z（離桌面高度）、rz（在桌面上的轉角）、flip（0 字面朝上／180 背面朝上）
+      const pos = [0, 1, 2].map(() => ({ x: 0, y: 0, z: 0, rz: 0, flip: 0 }));
+      // 鏡頭角度：tilt＝桌面往後倒的角度（0 是正上方俯拍），turn＝桌面水平旋轉
+      let cam = { tilt: 28, turn: -6 };
+
+      const tableSize = () => ({ W: table.clientWidth, H: table.clientHeight });
+      const camT = c => `rotateX(${c.tilt}deg) rotateZ(${c.turn}deg)`;
+      const coinT = (x, y, z, rz, rx, ry, s = 1) =>
+        `translate3d(${x}px, ${y}px, ${z}px) rotateZ(${rz}deg) rotateX(${rx}deg) rotateY(${ry}deg) scale(${s})`;
+      const shadowT = (x, y, z) => {
+        const k = Math.max(.35, 1 - z / 320);
+        return { transform: `translate3d(${x + z * .18}px, ${y + z * .12}px, .5px) scale(${k})`, opacity: Math.max(.12, .85 - z / 260) };
+      };
+
+      function place(i) {
+        const p = pos[i];
+        coins[i].style.transform = coinT(p.x, p.y, p.z, p.rz, p.flip, 0);
+        const sh = shadowT(p.x, p.y, p.z);
+        shadows[i].style.transform = sh.transform;
+        shadows[i].style.opacity = sh.opacity;
+      }
+      function setCam(c, ms = 0) {
+        if (ms) table.animate([{ transform: camT(cam) }, { transform: camT(c) }], { duration: ms, easing: "ease-in-out" });
+        cam = c;
+        table.style.transform = camT(c);
+      }
+      function layoutIdle() {
+        const { W, H } = tableSize();
+        const gap = Math.min(105, W / 4);
+        [0, 1, 2].forEach(i => {
+          Object.assign(pos[i], { x: W / 2 - SIZE / 2 + (i - 1) * gap, y: H / 2 - SIZE / 2 + [6, -8, 10][i], z: 0, rz: [-8, 4, 14][i] });
+          place(i);
+        });
+        setCam(cam);
+      }
+      // 落點：桌面中央可見區，三枚錢之間保持距離
+      function landingSpots() {
+        const { W, H } = tableSize();
+        const out = [];
+        for (let i = 0; i < 3; i++) {
+          let p, tries = 0;
+          do {
+            p = { x: rnd(W * .24, W * .76 - SIZE), y: rnd(H * .28, H * .7 - SIZE), rz: rnd(-180, 180) };
+            tries++;
+          } while (tries < 40 && out.some(q => Math.hypot(q.x - p.x, q.y - p.y) < SIZE * 1.35));
+          out.push(p);
+        }
+        return out;
+      }
 
       function renderBuild() {
         const rows = [];
@@ -118,88 +155,115 @@
         }
       }
 
-      // 傳統擲法：雙手合握三枚銅錢搖動（按住），放開時撒出，銅錢翻轉落在布上，看正反面記一爻。
-      let shakeStart = 0, autoTimer = null;
+      // ---- 搖錢：三枚錢被拾起，在掌心上方聚攏、彼此碰撞抖動 ----
+      let shakeStart = 0, autoTimer = null, rattle = [];
       function startShake() {
         if (state.busy || state.values.length >= 6 || state.shaking) return;
         state.shaking = true;
         shakeStart = performance.now();
         result.innerHTML = "搖動銅錢中……放開就擲出";
+        tip.textContent = "";
         tossBtn.classList.add("holding");
-        const { w, h } = trayBox();
-        const cx = w / 2 - SIZE / 2, cy = h / 2 - SIZE / 2 - 10;
+        if (navigator.vibrate) navigator.vibrate([20, 60, 20, 60, 20]);
+        const { W, H } = tableSize();
+        const cx = W / 2 - SIZE / 2, cy = H / 2 - SIZE / 2 + H * .06;
+        // 鏡頭稍微拉低，像從側面看雙手搖錢
+        setCam({ tilt: rnd(36, 44), turn: rnd(-15, 15) }, 350);
         coins.forEach((c, i) => {
           c.getAnimations().forEach(a => a.cancel());
           shadows[i].getAnimations().forEach(a => a.cancel());
-          const p = { x: cx + [-16, 14, 0][i], y: cy + [6, 2, -10][i], rz: [-20, 25, 5][i], ry: pos[i].ry };
-          c.animate([{ transform: coins[i].style.transform }, { transform: `translate(${p.x}px, ${p.y}px) rotateZ(${p.rz}deg) rotateY(${p.ry}deg)` }], { duration: 220, easing: "ease-out" });
-          Object.assign(pos[i], p); place(i, pos[i]);
+          const from = { ...pos[i] };
+          const to = { x: cx + [-10, 9, 0][i], y: cy + [5, 0, -7][i], z: 45 + i * 7, rz: rnd(-40, 40), flip: rnd(-25, 25) };
+          c.animate([{ transform: coinT(from.x, from.y, from.z, from.rz, from.flip, 0) }, { transform: coinT(to.x, to.y, to.z, to.rz, to.flip, 0) }],
+            { duration: 260, easing: "cubic-bezier(.3,.6,.4,1)" });
+          Object.assign(pos[i], to); place(i);
         });
-        tray.classList.add("shaking");
-        tip.textContent = "";
-        if (navigator.vibrate) navigator.vibrate([20, 60, 20, 60, 20]);
+        // 搖動：每枚錢各自小幅上下、翻動，彼此錯開節奏
+        rattle = reduce ? [] : coins.map((c, i) => {
+          const p = pos[i];
+          const k = [];
+          for (let s = 0; s <= 6; s++) {
+            const up = s % 2 ? 16 : 0;
+            k.push({ transform: coinT(p.x + rnd(-6, 6), p.y + rnd(-6, 6), p.z + up + rnd(-4, 4), p.rz + rnd(-18, 18), p.flip + rnd(-35, 35), rnd(-20, 20)) });
+          }
+          k.push({ transform: coinT(p.x, p.y, p.z, p.rz, p.flip, 0) });
+          return c.animate(k, { duration: 420 + i * 40, iterations: Infinity, delay: 260, easing: "ease-in-out" });
+        });
       }
       function release() {
         if (!state.shaking) return;
         const held = performance.now() - shakeStart;
-        // 只點一下也會自動搖一小段再擲出
-        if (held < 650) { clearTimeout(autoTimer); autoTimer = setTimeout(release, 650 - held); return; }
+        if (held < 700) { clearTimeout(autoTimer); autoTimer = setTimeout(release, 700 - held); return; }
         state.shaking = false;
         tossBtn.classList.remove("holding");
-        tray.classList.remove("shaking");
+        rattle.forEach(a => a.cancel());
         throwCoins();
       }
 
+      // ---- 撒出：銅錢翻滾著飛起、落到桌布上彈一下，最後像真錢一樣晃幾下才躺平 ----
       function throwCoins() {
         state.busy = true;
         tossBtn.disabled = true;
         result.innerHTML = "銅錢撒出……";
         const faces = [0, 1, 2].map(() => window.Yi.tossCoin());
         const spots = landingSpots();
-        const { w, h } = trayBox();
-        const sx = w / 2 - SIZE / 2, sy = h / 2 - SIZE / 2 - 10;
-        const from = pos.map(p => ({ ...p }));
         if (navigator.vibrate) navigator.vibrate(25);
-        const dur = reduce ? 500 : 1300;
+
+        // 鏡頭：飛行時低角度、落地時換成另一個比較好看清楚正反面的角度（每次不同）
+        const endCam = { tilt: rnd(8, 34), turn: rnd(-25, 25) };
+        const flyMs = reduce ? 500 : 1500;
+        table.animate([
+          { transform: camT(cam) },
+          { transform: camT({ tilt: rnd(38, 46), turn: cam.turn + rnd(-20, 20) }), offset: .35 },
+          { transform: camT(endCam) }
+        ], { duration: flyMs + 500, easing: "ease-in-out" });
+        cam = endCam;
+        table.style.transform = camT(endCam);
+
         let longest = 0;
         coins.forEach((c, i) => {
-          const end = spots[i];
-          const ry = (faces[i] === 3 ? 180 : 0) + 360 * (reduce ? 1 : 3 + Math.floor(Math.random() * 3));
-          const rx = reduce ? 0 : 360 * (1 + Math.floor(Math.random() * 2));
-          const peakX = (sx + end.x) / 2 + (Math.random() * 40 - 20);
-          const peakY = Math.max(40, Math.min(sy, end.y) - 60 - Math.random() * 30);
-          const d = dur + i * 120;
-          longest = Math.max(longest, d);
-          const T = (x, y, rz, rxv, ryv, sc) => `translate(${x}px, ${y}px) rotateZ(${rz}deg) rotateX(${rxv}deg) rotateY(${ryv}deg) scale(${sc})`;
-          c.animate([
-            { transform: T(from[i].x, from[i].y, from[i].rz, 0, from[i].ry, 1), offset: 0, easing: "cubic-bezier(.2,.7,.4,1)" },
-            { transform: T(peakX, peakY, end.rz * .5, rx * .55, ry * .5, 1.35), offset: .42, easing: "cubic-bezier(.5,0,.8,.6)" },
-            { transform: T(end.x, end.y, end.rz, rx, ry - 12, 1), offset: .78, easing: "ease-out" },
-            { transform: T(end.x, end.y - 9, end.rz, rx, ry + 6, 1.04), offset: .87, easing: "ease-in" },
-            { transform: T(end.x, end.y, end.rz, rx, ry, 1), offset: 1 }
-          ], { duration: d, fill: "forwards" });
-          shadows[i].animate([
-            { transform: `translate(${from[i].x + 3}px, ${from[i].y + 6}px) scale(1)`, opacity: .8, offset: 0 },
-            { transform: `translate(${peakX + 20}px, ${Math.min(h - SIZE, Math.max(peakY + 90, end.y))}px) scale(.55)`, opacity: .25, offset: .42 },
-            { transform: `translate(${end.x + 3}px, ${end.y + 6}px) scale(1)`, opacity: .9, offset: .78 },
-            { transform: `translate(${end.x + 3}px, ${end.y + 6}px) scale(1)`, opacity: .9, offset: 1 }
-          ], { duration: d, fill: "forwards" });
-          Object.assign(pos[i], { x: end.x, y: end.y, rz: end.rz, ry: faces[i] === 3 ? 180 : 0 });
+          const s = { ...pos[i] }, e = spots[i];
+          const flipEnd = (faces[i] === 3 ? 180 : 0) + 360 * (reduce ? 1 : 2 + Math.floor(rnd(0, 3)));
+          const spinY = reduce ? 0 : rnd(-25, 25);
+          const peak = reduce ? 50 : rnd(105, 145);
+          const d = flyMs + i * 110;
+          longest = Math.max(longest, d + 700);
+          const mid = (a, b, t) => a + (b - a) * t;
+          const rzEnd = e.rz;
+          const frames = [
+            { o: 0, x: s.x, y: s.y, z: s.z, rz: s.rz, rx: s.flip, ry: 0, ease: "cubic-bezier(.15,.6,.35,1)" },
+            { o: .38, x: mid(s.x, e.x, .45), y: mid(s.y, e.y, .45), z: peak, rz: mid(s.rz, rzEnd, .4), rx: flipEnd * .45, ry: spinY, ease: "cubic-bezier(.55,0,.85,.45)" },
+            { o: .66, x: e.x, y: e.y, z: 0, rz: rzEnd, rx: flipEnd - 14, ry: spinY * .4, ease: "ease-out" },   // 第一次落地
+            { o: .74, x: e.x + rnd(-6, 6), y: e.y + rnd(-6, 6), z: 16, rz: rzEnd + rnd(-8, 8), rx: flipEnd + 8, ry: 0, ease: "ease-in" }, // 彈起
+            { o: .8, x: e.x, y: e.y, z: 0, rz: rzEnd, rx: flipEnd - 6, ry: 0, ease: "ease-out" },
+            // 躺平前的晃動（像硬幣在桌上嗡嗡轉幾圈），幅度逐漸變小
+            { o: .86, x: e.x, y: e.y, z: 0, rz: rzEnd + 10, rx: flipEnd + 5, ry: 4, ease: "ease-in-out" },
+            { o: .92, x: e.x, y: e.y, z: 0, rz: rzEnd + 16, rx: flipEnd - 2.5, ry: -2, ease: "ease-in-out" },
+            { o: 1, x: e.x, y: e.y, z: 0, rz: rzEnd + 18, rx: flipEnd, ry: 0 }
+          ];
+          c.animate(frames.map(f => ({ transform: coinT(f.x, f.y, f.z, f.rz, f.rx, f.ry), offset: f.o, easing: f.ease })),
+            { duration: d + 700, fill: "forwards" });
+          shadows[i].animate(frames.map(f => ({ ...shadowT(f.x, f.y, f.z), offset: f.o })), { duration: d + 700, fill: "forwards" });
+          // 光澤：翻轉時反光忽明忽暗
+          c.querySelectorAll(".sheen").forEach(sh => sh.animate(
+            [{ opacity: .1 }, { opacity: .55 }, { opacity: 0 }, { opacity: .45 }, { opacity: .05 }, { opacity: .25 }, { opacity: .12 }],
+            { duration: d, easing: "ease-in-out", fill: "forwards" }));
+          Object.assign(pos[i], { x: e.x, y: e.y, z: 0, rz: rzEnd + 18, flip: faces[i] === 3 ? 180 : 0 });
+          state.timers.push(setTimeout(() => { if (navigator.vibrate) navigator.vibrate(12); }, d * .66));
         });
+
         state.timers.push(setTimeout(() => {
-          if (navigator.vibrate) navigator.vibrate(15);
-        }, dur * .78));
-        state.timers.push(setTimeout(() => {
+          coins.forEach((c, i) => { c.getAnimations().forEach(a => a.cancel()); shadows[i].getAnimations().forEach(a => a.cancel()); place(i); });
           const v = faces.reduce((a, b) => a + b, 0);
           const backs = faces.filter(f => f === 3).length;
           result.innerHTML = `${backs} 個背面、${3 - backs} 個字 → <b>${v} ${VAL[v].name}</b>${VAL[v].moving ? "（變爻）" : ""}`;
           state.busy = false;
           addValue(v);
           if (state.values.length < 6) tip.textContent = "按住搖錢，放開擲出";
-        }, longest + 150));
+        }, longest + 100));
       }
 
-      // 按住按鈕或紅布都可以搖錢；鍵盤用空白鍵或 Enter
+      // 按住按鈕或桌布都可以搖錢；鍵盤用空白鍵或 Enter
       [tossBtn, tray].forEach(el => {
         el.addEventListener("pointerdown", e => { e.preventDefault(); startShake(); });
         el.addEventListener("contextmenu", e => e.preventDefault());
@@ -209,16 +273,18 @@
       tossBtn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); startShake(); } });
       tossBtn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") release(); });
       state.cleanup = () => { window.removeEventListener("pointerup", release); window.removeEventListener("pointercancel", release); clearTimeout(autoTimer); };
+
       container.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => {
         if (state.values.length < 6) addValue(Number(b.dataset.v));
       }));
       $(".undo-btn").addEventListener("click", () => { state.values.pop(); renderBuild(); });
       container.querySelectorAll(".seg-btn").forEach(b => b.addEventListener("click", () => {
-        if (state.busy) return;
+        if (state.busy || state.shaking) return;
         container.querySelectorAll(".seg-btn").forEach(x => x.classList.toggle("active", x === b));
         state.mode = b.dataset.mode;
         $(".mode-sim").classList.toggle("hidden", state.mode !== "sim");
         $(".mode-real").classList.toggle("hidden", state.mode !== "real");
+        if (state.mode === "sim") requestAnimationFrame(layoutIdle);
       }));
 
       renderBuild();
