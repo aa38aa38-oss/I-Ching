@@ -92,6 +92,15 @@ textarea, input:not([type]), input[type=text], .search {
   border-radius: 10px; background: #fff; color: var(--ink);
 }
 .field input { margin-top: .5rem; }
+.topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); gap: .45rem; }
+.topic { display: flex; align-items: center; gap: .4rem; font: inherit; font-size: .95rem; padding: .5rem .55rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; text-align: left; }
+.topic i { font-style: normal; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; flex: none; border-radius: 6px; background: var(--red-soft); color: var(--red); font-weight: 700; font-size: .9rem; }
+.topic.active { border-color: var(--red); background: var(--red-soft); font-weight: 700; }
+.topic.active i { background: var(--red); color: #fff; }
+.qpicks { margin-top: .6rem; display: grid; gap: .4rem; }
+.qpicks .hint { margin: 0 0 .1rem; }
+.qpick { font: inherit; text-align: left; padding: .55rem .75rem; border: 1px dashed var(--gold); border-radius: 10px; background: var(--gold-soft); color: var(--ink); cursor: pointer; }
+.qpick.active { border-style: solid; border-color: var(--red); background: var(--red-soft); }
 .check { display: flex; gap: .5rem; align-items: center; }
 .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--red); }
 

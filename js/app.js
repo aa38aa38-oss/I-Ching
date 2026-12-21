@@ -152,6 +152,10 @@
     app.innerHTML = `
       <section class="card">
         <h2>起卦</h2>
+        <div class="field"><span>想問哪一類的事？</span>
+          <div class="topics">${(window.QUESTION_TOPICS || []).map(t => `<button class="topic" data-topic="${t.id}"><i>${t.icon}</i>${t.name}</button>`).join("")}</div>
+          <div class="qpicks hidden"></div>
+        </div>
         <label class="field"><span>所問之事</span>
           <textarea id="q" rows="3" placeholder="例如：這次換工作是否順利？（一次只問一件事，問得越具體越好）"></textarea></label>
         <label class="check"><input type="checkbox" id="practice" ${last.practice ? "checked" : ""}> 這是練習（紀錄裡會標示「練習」）</label>
@@ -167,6 +171,21 @@
         <button class="btn primary big" id="start">開始起卦</button>
       </section>`;
 
+    // 問題分類：點分類列出常見問法，點問法就填入，之後可以自己再改。
+    const qbox = app.querySelector("#q"), picks = app.querySelector(".qpicks");
+    app.querySelectorAll(".topic").forEach(b => b.addEventListener("click", () => {
+      const on = !b.classList.contains("active");
+      app.querySelectorAll(".topic").forEach(x => x.classList.toggle("active", on && x === b));
+      const t = window.QUESTION_TOPICS.find(x => x.id === b.dataset.topic);
+      picks.classList.toggle("hidden", !on);
+      picks.innerHTML = on ? `<p class="hint">點一個問法帶入下方，再依你的情況修改（例如加上人名、時間）：</p>` +
+        t.qs.map(q => `<button class="qpick">${esc(q)}</button>`).join("") : "";
+      picks.querySelectorAll(".qpick").forEach(p => p.addEventListener("click", () => {
+        qbox.value = p.textContent;
+        picks.querySelectorAll(".qpick").forEach(x => x.classList.toggle("active", x === p));
+        qbox.focus();
+      }));
+    }));
     let method = window.METHODS.find(m => m.id === last.method && m.available) ? last.method : "coins";
     app.querySelectorAll(".method:not(.disabled)").forEach(b => b.addEventListener("click", () => {
       method = b.dataset.id;
