@@ -73,7 +73,7 @@ p { margin: .4rem 0; }
 
 main { max-width: 720px; margin: 0 auto; padding: 1rem; }
 .card {
-  background: var(--card); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 1rem 1.1rem; margin-bottom: 1rem;
 }
 .toolbar { display: flex; gap: .5rem; align-items: center; margin-bottom: .8rem; flex-wrap: wrap; }
@@ -199,7 +199,7 @@ textarea, input:not([type]), input[type=text], .search {
 .hint { color: var(--muted); font-size: .9rem; }
 /* 擲錢：深色木桌上鋪紅絨布，桌面是傾斜的 3D 平面（鏡頭角度由 coins.js 控制） */
 .coin-tray {
-  position: relative; height: min(420px, 118vw); margin: .6rem 0 .4rem; border-radius: 14px; overflow: hidden;
+  position: relative; height: min(360px, 96vw); margin: .6rem 0 .4rem; border-radius: 14px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 30%, #4a2f1f 0%, #2a1a12 70%, #1c110b 100%);
   box-shadow: inset 0 0 0 2px #b98a2e, inset 0 8px 30px rgba(0,0,0,.6);
   perspective: 620px; perspective-origin: 50% 35%;
@@ -207,7 +207,7 @@ textarea, input:not([type]), input[type=text], .search {
 }
 .table {
   position: absolute; left: -25%; right: -25%; top: -30%; bottom: -30%;
-  transform-style: preserve-3d; transform-origin: 50% 50%;
+  transform-style: preserve-3d; transform-origin: 50% 50%; will-change: transform;
   background:
     radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.10), transparent 55%),
     repeating-linear-gradient(45deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px),
@@ -215,8 +215,6 @@ textarea, input:not([type]), input[type=text], .search {
     radial-gradient(ellipse at center, #9a2e21 0%, #7a2218 55%, #5a170f 100%);
   box-shadow: inset 0 0 0 10px #6b1a12, inset 0 0 60px rgba(0,0,0,.45);
 }
-.toss-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; transition: opacity .35s ease; z-index: 2; background: #1c110b; }
-.coin-tray.filming .toss-video.on { opacity: 1; transition-duration: .1s; }
 .tray-tip { z-index: 3; }
 .tray-tip { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; color: rgba(255,240,215,.8); font-size: .85rem; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .coin { position: absolute; left: 0; top: 0; width: 84px; height: 84px; transform-style: preserve-3d; will-change: transform; }
@@ -227,16 +225,13 @@ textarea, input:not([type]), input[type=text], .search {
 }
 .coin-front { background-image: url("../img/coin-front.webp"); }
 .coin-back { background-image: url("../img/coin-back.webp"); }
-.sheen { position: absolute; inset: 3%; border-radius: 50%; opacity: .15; pointer-events: none;
-  background: linear-gradient(125deg, rgba(255,240,200,.0) 25%, rgba(255,240,200,.75) 45%, rgba(255,240,200,0) 62%); mix-blend-mode: screen; }
-/* 銅錢的側邊（厚度）：一圈圈疊起來，用 Gemini 生成的銅邊材質 */
-.rim {
-  position: absolute; inset: 1.5%; border-radius: 50%;
-  background: url("../img/coin-edge.webp") center / 200% 100%;
-  -webkit-mask: radial-gradient(circle, transparent 0 calc(50% - 4px), #000 calc(50% - 3px));
-  mask: radial-gradient(circle, transparent 0 calc(50% - 4px), #000 calc(50% - 3px));
-  filter: brightness(.8);
-}
+.sheen { position: absolute; inset: 3%; border-radius: 50%; opacity: .12; pointer-events: none; will-change: opacity;
+  background: linear-gradient(125deg, rgba(255,236,190,0) 25%, rgba(255,236,190,.45) 45%, rgba(255,236,190,0) 62%); }
+/* 銅錢的側邊（厚度）：一圈圈銅色圓環疊起來。只用 border，不用遮罩和濾鏡，動畫才順。 */
+.rim { position: absolute; inset: 1.5%; border-radius: 50%; border: 3.5px solid #6f5631; backface-visibility: visible; }
+.rim:nth-child(3n+1) { border-color: #8a6c3c; }
+.rim:nth-child(3n+2) { border-color: #5e4828; }
+.rim:nth-child(4n) { border-color: #6b6a3e; } /* 帶一點銅綠 */
 .coin-shadow {
   position: absolute; left: 0; top: 0; width: 84px; height: 84px; border-radius: 50%;
   background: radial-gradient(circle, rgba(0,0,0,.6) 0%, rgba(0,0,0,.3) 50%, transparent 70%);
