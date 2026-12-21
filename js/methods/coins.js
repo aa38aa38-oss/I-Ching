@@ -5,6 +5,11 @@
 // 立體銅錢：正反面是 Gemini 生成的乾隆通寶照片（字面＝2、滿文背面＝3），
 // 中間疊 10 圈銅邊（img/coin-edge.webp）做出真實厚度，翻轉時看得到側邊。
 // 桌布是一個傾斜的 3D 平面，每次擲錢鏡頭角度都不同；銅錢沿著桌面法線（z）飛起、翻滾、落下、晃動停住。
+//
+// 真人影片（Gemini Veo 生成，剪成兩段）：按住時循環播放 img/shake.mp4「雙手合掌搖錢」，
+// 放開後播放 img/toss.mp4「撒出、銅錢在空中翻轉、俯拍落下」，快落地時淡出，
+// 換成立體銅錢從空中落到桌布上，顯示這一次真正擲出的正反面（影片裡的落地結果不會用到）。
+// 影片無法播放（省電模式、舊瀏覽器）時，自動改用純立體銅錢動畫。
 (function () {
   const VAL = window.Yi.VALUE_INFO;
   const SIZE = 84;          // 銅錢直徑（px）
@@ -60,6 +65,8 @@
             <p class="hint">像真的擲錢一樣：心中默念所問之事，<b>按住按鈕</b>（或按住桌布）把三枚銅錢合在掌心搖動，<b>放開</b>就撒到布上。共擲六次，由初爻（最下）排到上爻。</p>
             <div class="coin-tray">
               <div class="table">${[0, 1, 2].map(coinHTML).join("")}</div>
+              <video class="toss-video v-shake" src="img/shake.mp4" poster="img/toss-poster.webp" muted playsinline loop preload="auto" aria-hidden="true"></video>
+              <video class="toss-video v-toss" src="img/toss.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
               <div class="tray-tip">按住搖錢，放開擲出</div>
             </div>
             <div class="toss-result" aria-live="polite">&nbsp;</div>
@@ -86,6 +93,33 @@
       const tray = $(".coin-tray"), table = $(".table"), tip = $(".tray-tip");
       const tossBtn = $(".toss-btn");
       const result = $(".toss-result");
+      const vShake = $(".v-shake"), vToss = $(".v-toss");
+      const TOSS_CUT = 3.45;   // toss.mp4 播到這裡銅錢快落地，換成立體銅錢
+      let videoOK = true, vMode = "", vRaf = 0;
+      [vShake, vToss].forEach(v => v.addEventListener("error", () => { videoOK = false; }));
+      function videoLoop() {
+        if (!state || vMode !== "toss") return;
+        if (vToss.currentTime >= TOSS_CUT || vToss.ended) { vMode = ""; landFromVideo(); return; }
+        vRaf = requestAnimationFrame(videoLoop);
+      }
+      function showVideo(v) {
+        vShake.classList.toggle("on", v === vShake);
+        vToss.classList.toggle("on", v === vToss);
+      }
+      function playClip(v, mode) {
+        vMode = mode;
+        try { v.currentTime = 0; } catch (e) { /* 尚未載入 */ }
+        const p = v.play();
+        showVideo(v);
+        cancelAnimationFrame(vRaf);
+        if (mode === "toss") vRaf = requestAnimationFrame(videoLoop);
+        if (p && p.catch) p.catch(() => {
+          // 無法播放（例如省電模式）：改用立體銅錢
+          videoOK = false;
+          if (vMode === "toss") { vMode = ""; landFromVideo(); }
+          else { vMode = ""; tray.classList.remove("filming"); }
+        });
+      }
       const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       // 每枚銅錢在桌面上的狀態：x、y（桌面座標）、z（離桌面高度）、rz（在桌面上的轉角）、flip（0 字面朝上／180 背面朝上）
@@ -123,19 +157,19 @@
         });
         setCam(cam);
       }
-      // 落點：桌面中央可見區，三枚錢之間保持距離
+      // 落點：在畫面看得到的範圍內排成不規則三角形（每次隨機旋轉、鏡像），三枚錢不會疊在一起
       function landingSpots() {
         const { W, H } = tableSize();
-        const out = [];
-        for (let i = 0; i < 3; i++) {
-          let p, tries = 0;
-          do {
-            p = { x: rnd(W * .24, W * .76 - SIZE), y: rnd(H * .28, H * .7 - SIZE), rz: rnd(-180, 180) };
-            tries++;
-          } while (tries < 40 && out.some(q => Math.hypot(q.x - p.x, q.y - p.y) < SIZE * 1.35));
-          out.push(p);
-        }
-        return out;
+        const vx0 = W * .2 + 6, vx1 = W * .8 - 6 - SIZE;    // 桌面比畫面大，只用中間看得到的部分
+        const vy0 = H * .22 + 6, vy1 = H * .78 - 30 - SIZE;
+        const tri = [[.12, .18], [.88, .38], [.42, .86]];
+        const mirror = Math.random() < .5, flipY = Math.random() < .5;
+        const pts = tri.map(([u, v]) => {
+          u = Math.min(1, Math.max(0, (mirror ? 1 - u : u) + rnd(-.1, .1)));
+          v = Math.min(1, Math.max(0, (flipY ? 1 - v : v) + rnd(-.08, .08)));
+          return { x: vx0 + (vx1 - vx0) * u, y: vy0 + (vy1 - vy0) * v, rz: rnd(-180, 180) };
+        });
+        return pts.sort(() => Math.random() - .5);
       }
 
       function renderBuild() {
@@ -165,6 +199,12 @@
         tip.textContent = "";
         tossBtn.classList.add("holding");
         if (navigator.vibrate) navigator.vibrate([20, 60, 20, 60, 20]);
+        if (videoOK && !reduce) {
+          tray.classList.add("filming");
+          playClip(vShake, "shake");
+          rattle = [];
+          return;
+        }
         const { W, H } = tableSize();
         const cx = W / 2 - SIZE / 2, cy = H / 2 - SIZE / 2 + H * .06;
         // 鏡頭稍微拉低，像從側面看雙手搖錢
@@ -197,11 +237,31 @@
         state.shaking = false;
         tossBtn.classList.remove("holding");
         rattle.forEach(a => a.cancel());
+        if (vMode === "shake" && videoOK) {
+          state.busy = true;
+          tossBtn.disabled = true;
+          result.innerHTML = "銅錢撒出……";
+          if (navigator.vibrate) navigator.vibrate(25);
+          playClip(vToss, "toss");
+          vShake.pause();
+          // 保險：影片卡住時，最多 4.5 秒後直接落地
+          state.timers.push(setTimeout(() => { if (vMode === "toss") { vMode = ""; landFromVideo(); } }, 4500));
+          return;
+        }
+        tray.classList.remove("filming");
         throwCoins();
+      }
+      // 影片播到快落地：淡出影片，立體銅錢從空中落下（俯拍角度，接續影片最後的鏡頭）
+      function landFromVideo() {
+        cancelAnimationFrame(vRaf);
+        throwCoins({ drop: true });
+        tray.classList.remove("filming");
+        state.timers.push(setTimeout(() => { vToss.pause(); vShake.pause(); showVideo(null); }, 400));
       }
 
       // ---- 撒出：銅錢翻滾著飛起、落到桌布上彈一下，最後像真錢一樣晃幾下才躺平 ----
-      function throwCoins() {
+      function throwCoins(opt = {}) {
+        const drop = !!opt.drop;
         state.busy = true;
         tossBtn.disabled = true;
         result.innerHTML = "銅錢撒出……";
@@ -210,9 +270,10 @@
         if (navigator.vibrate) navigator.vibrate(25);
 
         // 鏡頭：飛行時低角度、落地時換成另一個比較好看清楚正反面的角度（每次不同）
-        const endCam = { tilt: rnd(8, 34), turn: rnd(-25, 25) };
-        const flyMs = reduce ? 500 : 1500;
-        table.animate([
+        const endCam = drop ? { tilt: rnd(10, 22), turn: rnd(-30, 30) } : { tilt: rnd(8, 34), turn: rnd(-25, 25) };
+        const flyMs = reduce ? 500 : drop ? 950 : 1500;
+        if (drop) table.getAnimations().forEach(a => a.cancel());
+        else table.animate([
           { transform: camT(cam) },
           { transform: camT({ tilt: rnd(38, 46), turn: cam.turn + rnd(-20, 20) }), offset: .35 },
           { transform: camT(endCam) }
@@ -222,11 +283,13 @@
 
         let longest = 0;
         coins.forEach((c, i) => {
-          const s = { ...pos[i] }, e = spots[i];
+          const e = spots[i];
+          // 接影片時：銅錢已經在落地點上方的空中翻滾
+          const s = drop ? { x: e.x + rnd(-40, 40), y: e.y + rnd(-50, 10), z: rnd(190, 240), rz: rnd(-180, 180), flip: rnd(0, 360) } : { ...pos[i] };
           const flipEnd = (faces[i] === 3 ? 180 : 0) + 360 * (reduce ? 1 : 2 + Math.floor(rnd(0, 3)));
           const spinY = reduce ? 0 : rnd(-25, 25);
-          const peak = reduce ? 50 : rnd(105, 145);
-          const d = flyMs + i * 110;
+          const peak = reduce ? 50 : drop ? s.z * .55 : rnd(105, 145);
+          const d = flyMs + i * (drop ? 70 : 110);
           longest = Math.max(longest, d + 700);
           const mid = (a, b, t) => a + (b - a) * t;
           const rzEnd = e.rz;

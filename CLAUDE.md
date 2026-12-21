@@ -25,7 +25,8 @@
 
 ## 目前進度（第一版）
 - 美術素材（2026-12-21 用 Claude in Chrome 請 Gemini 生成）：`img/bg.webp` 易經背景（宣紙、八卦、太極、雲紋），`img/coin-front.webp`／`img/coin-back.webp` 寫實乾隆通寶正反面（已去背）。
-- 擲錢動畫：按住按鈕或紅布＝合掌搖錢（三枚錢聚攏抖動），放開＝撒出，銅錢翻轉後散落在紅布上；字＝乾隆通寶面、背＝滿文面。
+- 擲錢動畫：按住按鈕或桌布＝播放 `img/shake.mp4`（Gemini Veo 生成的真人雙手合掌搖錢，循環）；放開＝播放 `img/toss.mp4`（撒出、空中翻轉、俯拍落下），快落地時淡出，換成立體銅錢（有厚度、銅邊材質 `img/coin-edge.webp`）落在 3D 桌布上顯示真正的隨機結果。影片無法播放或離線時，自動改用純立體動畫。字＝乾隆通寶面、背＝滿文面。影片原檔在使用者的下載資料夾 `yi-toss-gemini.mp4`。
+- `sw.js` 刻意不快取 .mp4（iPhone 播放影片需要分段讀取，從快取讀會失敗）。
 - 起卦頁有問題分類（`js/data/questions.js`）。
 - 字體：全站用霞鶩文楷 TC（`fonts/`，只收錄 App 用到的字）。
 - 起卦頁已拿掉「自己／幫別人」，只問是否為練習；紀錄篩選改為全部／正式／練習（舊紀錄的對方稱呼仍會顯示）。
@@ -42,5 +43,5 @@
 ## Git
 - GitHub：`aa38aa38-oss/I-Ching`。第一版在分支 `claude/compassionate-turing-ta3k5p`，尚未合併到 `main`。
 - GitHub Pages 已開啟（2026-12-21）：<https://aa38aa38-oss.github.io/I-Ching/>，來源是分支 `claude/compassionate-turing-ta3k5p` 的根目錄。推上這個分支就會自動更新網站。
-- **每次更新完成後，自行提交並推上 GitHub**（使用者的指示，不用再問）。
+- **每次更新完成後，自行提交並推上 GitHub**（使用者的指示，不用再問），等 GitHub Pages 更新完成後，在回覆裡附上網址 <https://aa38aa38-oss.github.io/I-Ching/>。
 - 本地資料夾：`C:\Users\aa37a\Downloads\I-Ching`。同步方式見 `本地同步說明.md`。
