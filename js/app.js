@@ -389,7 +389,7 @@
       make() {
         const faces = [0, 1, 2].map(() => Yi.tossCoin());
         const v = faces.reduce((a, b) => a + b, 0);
-        const coin = f => `<span class="qcoin ${f === 3 ? "back" : "front"}">${f === 3 ? "背" : "字"}</span>`;
+        const coin = f => `<span class="qcoin" title="${f === 3 ? "背" : "字"}"><img src="img/coin-${f === 3 ? "back" : "front"}.webp" alt="${f === 3 ? "背面（3）" : "字面（2）"}"></span>`;
         return {
           prompt: `<div class="qcoins">${faces.map(coin).join("")}</div><p>這一次擲出的是？（字＝2、背＝3）</p>`,
           options: [6, 7, 8, 9].map(x => ({ label: `${x} ${Yi.VALUE_INFO[x].name}${Yi.VALUE_INFO[x].moving ? "（變）" : ""}`, correct: x === v })),

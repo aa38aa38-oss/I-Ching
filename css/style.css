@@ -1,6 +1,7 @@
 :root {
-  --paper: #f4ecdc;
-  --card: #fffaf0;
+  --paper: #efe4cc;
+  --card: rgba(252, 245, 230, .8);
+  --field: #fbf4e4;
   --ink: #2b2420;
   --muted: #7a6d62;
   --line: #e2d5bd;
@@ -21,6 +22,10 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--paper) url("../img/bg.webp") center top / cover no-repeat;
+}
 body {
   background: var(--paper);
   color: var(--ink);
@@ -68,7 +73,7 @@ p { margin: .4rem 0; }
 
 main { max-width: 720px; margin: 0 auto; padding: 1rem; }
 .card {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 1rem 1.1rem; margin-bottom: 1rem;
 }
 .toolbar { display: flex; gap: .5rem; align-items: center; margin-bottom: .8rem; flex-wrap: wrap; }
@@ -89,7 +94,7 @@ main { max-width: 720px; margin: 0 auto; padding: 1rem; }
 .field > span { display: block; font-weight: 700; margin-bottom: .3rem; }
 textarea, input:not([type]), input[type=text], .search {
   width: 100%; font: inherit; padding: .6rem .75rem; border: 1px solid var(--line);
-  border-radius: 10px; background: #fff; color: var(--ink);
+  border-radius: 10px; background: var(--field); color: var(--ink);
 }
 .field input { margin-top: .5rem; }
 .topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); gap: .45rem; }
@@ -111,7 +116,7 @@ textarea, input:not([type]), input[type=text], .search {
 /* 起卦方法 */
 .methods { display: grid; gap: .6rem; }
 .method {
-  text-align: left; font: inherit; color: var(--ink); background: #fff; cursor: pointer;
+  text-align: left; font: inherit; color: var(--ink); background: var(--field); cursor: pointer;
   border: 2px solid var(--line); border-radius: 12px; padding: .7rem .9rem; display: grid; gap: .15rem;
 }
 .method small { color: var(--muted); font-size: .85rem; }
@@ -192,39 +197,40 @@ textarea, input:not([type]), input[type=text], .search {
 .casting-head h2 { margin: 0; }
 .coins-method .seg { margin: .6rem 0; }
 .hint { color: var(--muted); font-size: .9rem; }
+/* 擲錢的桌布：深紅絨布，銅錢會散落在上面 */
 .coin-tray {
-  display: flex; justify-content: center; gap: 1.1rem; padding: 1.4rem 0 .6rem;
-  perspective: 700px; min-height: 130px;
+  position: relative; height: 250px; margin: .6rem 0 .4rem; border-radius: 14px; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.08), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(0,0,0,.035) 0 2px, transparent 2px 4px),
+    radial-gradient(ellipse at center, #8e2a1f 0%, #6e1d15 70%, #561510 100%);
+  box-shadow: inset 0 0 0 3px #b98a2e, inset 0 0 0 5px #5a170f, inset 0 6px 24px rgba(0,0,0,.45);
+  perspective: 800px; touch-action: none; user-select: none; -webkit-user-select: none;
 }
-.coin { width: 86px; height: 86px; --delay: 0ms; }
-.coin-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .35s ease-out; }
-.coin.show-back .coin-inner { transform: rotateY(180deg); }
-.coin.tossing .coin-inner { animation: toss 1s cubic-bezier(.3,.7,.4,1) var(--delay) both; }
-@keyframes toss {
-  0% { transform: translateY(0) rotateX(0) rotateY(0); }
-  45% { transform: translateY(-90px) rotateX(900deg) rotateY(120deg); }
-  80% { transform: translateY(0) rotateX(1620deg) rotateY(200deg); }
-  90% { transform: translateY(-10px) rotateX(1700deg) rotateY(180deg); }
-  100% { transform: translateY(0) rotateX(1800deg) rotateY(180deg); }
-}
+.tray-tip { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; color: rgba(255,240,215,.75); font-size: .85rem; pointer-events: none; }
+.coin { position: absolute; left: 0; top: 0; width: 84px; height: 84px; will-change: transform; transform-style: preserve-3d; }
+.coin-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
 .coin-face {
-  position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  background: radial-gradient(circle at 35% 30%, #f3d488, #c8973c 55%, #8f6420 100%);
-  box-shadow: inset 0 0 0 4px #9c6f25, inset 0 0 0 7px #e6c072, 0 4px 10px rgba(0,0,0,.25);
+  position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  filter: drop-shadow(0 1px 0 rgba(255,230,170,.25));
 }
-.coin-back { transform: rotateY(180deg); background: radial-gradient(circle at 35% 30%, #e9c77a, #b9852e 55%, #7c5418 100%); }
-.coin-back::after {
-  content: ""; position: absolute; inset: 16px; border-radius: 50%; border: 2px dashed rgba(90,55,10,.45);
+.coin-back { transform: rotateY(180deg); }
+.coin-shadow {
+  position: absolute; left: 0; top: 0; width: 84px; height: 84px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,0,0,.5) 0%, rgba(0,0,0,.25) 55%, transparent 72%);
+  will-change: transform, opacity;
 }
-.coin-hole {
-  position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%);
-  background: var(--card); box-shadow: 0 0 0 3px #9c6f25;
+.coin-tray.shaking .coin-inner { animation: rattle .14s linear infinite; }
+.coin-tray.shaking { animation: traybump .28s ease-in-out infinite; }
+@keyframes traybump { 0%,100% { background-position: 0 0; } 50% { background-position: 0 1px; } }
+.coin-tray.shaking .coin[data-i="1"] .coin-inner { animation-duration: .12s; animation-direction: reverse; }
+.coin-tray.shaking .coin[data-i="2"] .coin-inner { animation-duration: .17s; }
+@keyframes rattle {
+  0% { translate: 0 0; rotate: 0deg; } 25% { translate: 3px -2px; rotate: 6deg; }
+  50% { translate: -2px 2px; rotate: -5deg; } 75% { translate: 2px 3px; rotate: 4deg; } 100% { translate: 0 0; rotate: 0deg; }
 }
-.cw { position: absolute; font-weight: 700; color: #5a3a0c; font-size: 16px; line-height: 1; }
-.cw.t { top: 11px; left: 50%; transform: translateX(-50%); }
-.cw.b { bottom: 11px; left: 50%; transform: translateX(-50%); }
-.cw.r { right: 12px; top: 50%; transform: translateY(-50%); }
-.cw.l { left: 12px; top: 50%; transform: translateY(-50%); }
+.toss-btn.holding { filter: brightness(.9); transform: scale(.99); }
+@media (prefers-reduced-motion: reduce) { .coin-tray.shaking .coin-inner { animation: none; } }
 .toss-result { text-align: center; min-height: 1.7em; }
 .real-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .real-pick .btn { flex-direction: column; padding: .7rem; line-height: 1.4; }
@@ -254,27 +260,26 @@ table.mini th { background: #f8f0df; }
 .verse { text-align: center; font-size: 1.1rem; letter-spacing: .05em; background: #f8f0df; border-radius: 10px; padding: .6rem; }
 .trigrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
 @media (min-width: 600px) { .trigrid { grid-template-columns: repeat(4, 1fr); } }
-.tri-card { border: 1px solid var(--line); border-radius: 12px; padding: .7rem; text-align: center; background: #fff; }
+.tri-card { border: 1px solid var(--line); border-radius: 12px; padding: .7rem; text-align: center; background: var(--field); }
 .t-name { font-weight: 700; font-size: 1.2rem; margin-top: .3rem; }
 .t-info { font-size: .78rem; color: var(--muted); }
 .search { margin-bottom: .8rem; }
 .hexgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; }
 @media (min-width: 600px) { .hexgrid { grid-template-columns: repeat(8, 1fr); } }
-.hexgrid a { display: grid; justify-items: center; padding: .5rem .2rem; border-radius: 10px; background: #fff; border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.hexgrid a { display: grid; justify-items: center; padding: .5rem .2rem; border-radius: 10px; background: var(--field); border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
 .hexgrid .n { font-size: .7rem; color: var(--muted); }
 .hexgrid .nm { font-weight: 700; }
 
 /* 練習 */
 .quizlist { display: grid; gap: .6rem; margin: .8rem 0; }
-.quizitem { display: grid; gap: .1rem; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-decoration: none; color: var(--ink); }
+.quizitem { display: grid; gap: .1rem; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--field); text-decoration: none; color: var(--ink); }
 .quizitem small { color: var(--muted); }
 .quizitem .score { font-size: .8rem; color: var(--green); }
 .quiz .qfig { padding: .6rem 0; }
 .quiz .qfig .hexfig { width: 110px; }
 .qcoins { display: flex; justify-content: center; gap: .8rem; padding: .8rem 0; }
-.qcoin { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #5a3a0c;
-  background: radial-gradient(circle at 35% 30%, #f3d488, #c8973c 60%, #8f6420); box-shadow: inset 0 0 0 3px #9c6f25; }
-.qcoin.back { background: radial-gradient(circle at 35% 30%, #e9c77a, #b9852e 60%, #7c5418); }
+.qcoin { width: 64px; height: 64px; }
+.qcoin img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
 .qtext { margin: .6rem 0; padding: .7rem 1rem; background: #f8f0df; border-left: 4px solid var(--gold); border-radius: 8px; font-size: 1.1rem; }
 .options { display: grid; gap: .5rem; margin-top: .7rem; }
 .opt { justify-content: flex-start; text-align: left; }
@@ -285,7 +290,7 @@ table.mini th { background: #f8f0df; }
 /* 紀錄 */
 .filters { margin-bottom: .8rem; }
 .reclist { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
-.reclist li { display: flex; gap: .8rem; align-items: center; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; }
+.reclist li { display: flex; gap: .8rem; align-items: center; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 12px; background: var(--field); cursor: pointer; }
 .reclist .hexfig { margin: 0; flex: none; }
 .rec-main { flex: 1; min-width: 0; }
 .rec-title { font-weight: 700; }
