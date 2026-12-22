@@ -1,6 +1,6 @@
 // 離線快取：安裝到手機主畫面後，沒有網路也能卜卦。
 // 修改任何檔案後，把 VERSION 加一，手機才會抓到新版。
-const VERSION = "yi-v13";
+const VERSION = "yi-v14";
 const FILES = [
   "./", "index.html", "css/style.css", "manifest.webmanifest",
   "js/data/hexagrams.js", "js/data/basics.js", "js/data/plain.js", "js/data/questions.js", "js/data/topics.js", "js/core.js",

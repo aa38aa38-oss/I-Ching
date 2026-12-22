@@ -37,10 +37,10 @@
       </div>`;
   }
 
-  function lineRowHTML(i, v) {
-    if (!v) return `<div class="build-row empty"><span class="pos">${window.Yi.POS[i]}爻</span><span class="bar-slot"></span><span class="val">—</span></div>`;
+  function lineRowHTML(i, v, mark = "") {
+    if (!v) return `<div class="build-row empty ${mark}"><span class="pos">${window.Yi.POS[i]}爻</span><span class="bar-slot"></span><span class="val">${mark ? "← 這一爻" : "—"}</span></div>`;
     const info = VAL[v];
-    return `<div class="build-row ${info.moving ? "moving" : ""}">
+    return `<div class="build-row ${info.moving ? "moving" : ""} ${mark}">
       <span class="pos">${window.Yi.POS[i]}爻</span>
       <span class="yao ${info.yang ? "yang" : "yin"}"><i></i><i></i></span>
       <span class="val">${v} ${info.name}${info.moving ? (info.yang ? " ○" : " ✕") : ""}</span>
@@ -68,12 +68,11 @@
           </div>
 
           <div class="mode-sim">
-            <p class="hint">心中默念所問之事，<b>按住按鈕</b>（或按住桌布）銅錢會跟著你的心念跳動，<b>放開</b>就把三枚銅錢彈起來。共擲六次，由初爻（最下）排到上爻。</p>
             <div class="coin-tray">
-              <div class="table">${[0, 1, 2].map(coinHTML).join("")}</div>
+              <div class="scene"><div class="table">${[0, 1, 2].map(coinHTML).join("")}</div></div>
               <div class="tray-tip">按住準備，放開擲出</div>
             </div>
-            <div class="toss-result" aria-live="polite">&nbsp;</div>
+            <div class="toss-result" aria-live="polite">心中默念所問之事，共擲六次</div>
             <button class="btn primary big toss-btn">按住準備，放開擲出（第 1 爻）</button>
           </div>
 
@@ -144,17 +143,24 @@
           return { x: lerp(vx0, vx1, u), y: lerp(vy0, vy1, v), rz: rnd(-180, 180) };
         }).sort(() => Math.random() - .5);
       }
-      function layoutIdle() {
+      // 桌布比較矮（小手機）時，整個場景等比例縮小，三枚錢才不會擠在一起或飛出框
+      function setScale() {
+        const k = Math.max(.45, Math.min(1, tray.clientHeight / 310, tray.clientWidth / 320));
+        tray.style.setProperty("--k", k.toFixed(3));
+      }
+      // keep＝保留目前的正反面（畫面大小改變時重新排位置用）
+      function layoutIdle(keep) {
+        setScale();
         const spots = landingSpots();
-        [0, 1, 2].forEach(i => { Object.assign(pos[i], spots[i], { z: 0, rx: 0, ry: 0 }); place(i); });
+        [0, 1, 2].forEach(i => { Object.assign(pos[i], spots[i], { z: 0, rx: keep === true ? pos[i].rx : 0, ry: 0 }); place(i); });
         table.style.transform = camT(cam);
       }
 
       function renderBuild() {
-        const rows = [];
-        for (let i = 5; i >= 0; i--) rows.push(lineRowHTML(i, state.values[i]));
+        // 六爻由下往上排：剛擲出的那一爻有出現動畫（new），下一個要擲的位置標出來（next）
+        const rows = [], n = state.values.length;
+        for (let i = 5; i >= 0; i--) rows.push(lineRowHTML(i, state.values[i], i === n ? "next" : i === n - 1 ? "new" : ""));
         $(".build").innerHTML = rows.join("");
-        const n = state.values.length;
         tossBtn.textContent = n < 6 ? `按住準備，放開擲出（第 ${n + 1} 爻）` : "成卦中…";
         tossBtn.disabled = n >= 6 || state.busy;
       }
@@ -163,7 +169,7 @@
         state.values.push(v);
         renderBuild();
         if (state.values.length === 6) {
-          state.timers.push(setTimeout(() => onComplete(state.values.slice()), 900));
+          state.timers.push(setTimeout(() => onComplete(state.values.slice()), 1600));
         }
       }
 
@@ -287,11 +293,14 @@
         el.addEventListener("pointerdown", e => { e.preventDefault(); startShake(); });
         el.addEventListener("contextmenu", e => e.preventDefault());
       });
+      const onResize = () => { if (state && !state.busy && !state.shaking && state.mode === "sim") layoutIdle(true); };
+      window.addEventListener("resize", onResize);
       window.addEventListener("pointerup", release);
       window.addEventListener("pointercancel", release);
       tossBtn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); startShake(); } });
       tossBtn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") release(); });
       state.cleanup = () => {
+        window.removeEventListener("resize", onResize);
         window.removeEventListener("pointerup", release); window.removeEventListener("pointercancel", release);
         clearTimeout(autoTimer); clearInterval(buzz);
       };
@@ -306,11 +315,17 @@
         state.mode = b.dataset.mode;
         $(".mode-sim").classList.toggle("hidden", state.mode !== "sim");
         $(".mode-real").classList.toggle("hidden", state.mode !== "real");
-        if (state.mode === "sim") requestAnimationFrame(layoutIdle);
+        fit();
+        if (state.mode === "sim") requestAnimationFrame(() => layoutIdle());
       }));
 
+      // 模擬擲幣時整張卡片剛好塞滿一個手機畫面（桌布、六爻、按鈕同時看得到，不用捲動）
+      const card = container.closest(".casting");
+      function fit() { if (card) card.classList.toggle("fit", state.mode === "sim"); }
+
       renderBuild();
-      requestAnimationFrame(layoutIdle);
+      fit();
+      requestAnimationFrame(() => layoutIdle());
     },
 
     unmount() {
