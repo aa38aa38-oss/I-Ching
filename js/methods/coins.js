@@ -1,7 +1,6 @@
 // 三枚銅錢法（火珠林法）
-// 「模擬擲幣」：心中默念所問之事，按住＝三枚銅錢在桌上微微跳動（手機震動），
+// 心中默念所問之事，按住＝三枚銅錢在桌上微微跳動（手機震動），
 //              放開＝像用拇指彈硬幣：銅錢往上飛、朝鏡頭靠近、快速翻轉，落回桌面彈一下、晃幾圈躺平。共六次，由下往上成卦。
-// 「實體銅錢」：自己用真的銅錢擲，再把每次的結果點進來。
 //
 // 立體銅錢：正反面是 Gemini 生成的乾隆通寶照片（字面＝2、滿文背面＝3），中間疊幾圈銅色圓環做出厚度。
 // 桌布是傾斜的 3D 平面；銅錢的動作只用 transform／opacity（交給顯示卡處理），避免卡頓。
@@ -58,15 +57,10 @@
     available: true,
 
     mount(container, { onComplete }) {
-      state = { values: [], busy: false, shaking: false, mode: "sim", timers: [] };
+      state = { values: [], busy: false, shaking: false, timers: [] };
 
       container.innerHTML = `
         <div class="coins-method">
-          <div class="seg" role="tablist">
-            <button class="seg-btn active" data-mode="sim">模擬擲幣</button>
-            <button class="seg-btn" data-mode="real">實體銅錢</button>
-          </div>
-
           <div class="mode-sim">
             <div class="coin-tray">
               <div class="scene"><div class="table">${[0, 1, 2].map(coinHTML).join("")}</div></div>
@@ -74,17 +68,6 @@
             </div>
             <div class="toss-result" aria-live="polite">心中默念所問之事，共擲六次</div>
             <button class="btn primary big toss-btn">按住準備，放開擲出（第 1 爻）</button>
-          </div>
-
-          <div class="mode-real hidden">
-            <p class="hint">用自己的三枚銅錢擲，每次數一下有幾個「背面」（沒有字的那面），點選對應的結果。由初爻開始。</p>
-            <div class="real-pick">
-              <button class="btn pick" data-v="6">0 個背面<br><small>三字・6 老陰 ✕</small></button>
-              <button class="btn pick" data-v="7">1 個背面<br><small>7 少陽</small></button>
-              <button class="btn pick" data-v="8">2 個背面<br><small>8 少陰</small></button>
-              <button class="btn pick" data-v="9">3 個背面<br><small>三背・9 老陽 ○</small></button>
-            </div>
-            <button class="btn ghost undo-btn">復原上一爻</button>
           </div>
 
           <div class="build" aria-label="目前排出的卦"></div>
@@ -293,7 +276,7 @@
         el.addEventListener("pointerdown", e => { e.preventDefault(); startShake(); });
         el.addEventListener("contextmenu", e => e.preventDefault());
       });
-      const onResize = () => { if (state && !state.busy && !state.shaking && state.mode === "sim") layoutIdle(true); };
+      const onResize = () => { if (state && !state.busy && !state.shaking) layoutIdle(true); };
       window.addEventListener("resize", onResize);
       window.addEventListener("pointerup", release);
       window.addEventListener("pointercancel", release);
@@ -305,26 +288,11 @@
         clearTimeout(autoTimer); clearInterval(buzz);
       };
 
-      container.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => {
-        if (state.values.length < 6) addValue(Number(b.dataset.v));
-      }));
-      $(".undo-btn").addEventListener("click", () => { state.values.pop(); renderBuild(); });
-      container.querySelectorAll(".seg-btn").forEach(b => b.addEventListener("click", () => {
-        if (state.busy || state.shaking) return;
-        container.querySelectorAll(".seg-btn").forEach(x => x.classList.toggle("active", x === b));
-        state.mode = b.dataset.mode;
-        $(".mode-sim").classList.toggle("hidden", state.mode !== "sim");
-        $(".mode-real").classList.toggle("hidden", state.mode !== "real");
-        fit();
-        if (state.mode === "sim") requestAnimationFrame(() => layoutIdle());
-      }));
-
-      // 模擬擲幣時整張卡片剛好塞滿一個手機畫面（桌布、六爻、按鈕同時看得到，不用捲動）
+      // 整張卡片剛好塞滿一個手機畫面（桌布、六爻、按鈕同時看得到，不用捲動）
       const card = container.closest(".casting");
-      function fit() { if (card) card.classList.toggle("fit", state.mode === "sim"); }
+      if (card) card.classList.add("fit");
 
       renderBuild();
-      fit();
       requestAnimationFrame(() => layoutIdle());
     },
 

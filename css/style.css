@@ -195,7 +195,6 @@ textarea, input:not([type]), input[type=text], .search {
 /* 銅錢 */
 .casting-head { display: flex; align-items: center; gap: .6rem; }
 .casting-head h2 { margin: 0; }
-.coins-method .seg { margin: .6rem 0; }
 .hint { color: var(--muted); font-size: .9rem; }
 /* 擲錢：深色木桌上鋪紅絨布，桌面是傾斜的 3D 平面（鏡頭角度由 coins.js 控制） */
 .coin-tray {
@@ -242,11 +241,6 @@ textarea, input:not([type]), input[type=text], .search {
 }
 .toss-btn.holding { filter: brightness(.9); transform: scale(.99); }
 .toss-result { text-align: center; min-height: 1.7em; }
-.real-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-.real-pick .btn { flex-direction: column; padding: .7rem; line-height: 1.4; }
-.real-pick small { color: var(--muted); }
-.undo-btn { margin-top: .5rem; width: 100%; }
-
 .build { margin-top: 1.1rem; display: grid; gap: .35rem; border-top: 1px dashed var(--line); padding-top: .9rem; }
 .build-row { display: grid; grid-template-columns: 3rem 1fr 7.5rem; align-items: center; gap: .7rem; font-size: .9rem; }
 .build-row .yao { height: 14px; }
@@ -270,11 +264,7 @@ textarea, input:not([type]), input[type=text], .search {
 .casting.fit > .q { margin: .3rem 0 0; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .casting.fit #method-root, .casting.fit .coins-method { flex: 1; display: flex; flex-direction: column; }
 .casting.fit .mode-sim { display: contents; }
-.casting.fit { position: relative; }
 .casting.fit .casting-head { min-height: 2.5rem; }
-.casting.fit .casting-head h2 { display: none; }  /* 右邊放「模擬／實體」切換，省一行 */
-.casting.fit .seg { position: absolute; top: .6rem; right: .9rem; margin: 0; }
-.casting.fit .seg-btn { padding-top: .25rem; padding-bottom: .25rem; }
 .casting.fit .coin-tray { flex: 1 1 170px; height: auto; min-height: 170px; max-height: 420px; margin: .4rem 0 .2rem; }
 .casting.fit .toss-result { order: 1; line-height: 1.6; min-height: 1.6em; }
 .casting.fit .build { order: 2; margin: .2rem 0 0; padding-top: .4rem; gap: .1rem; }
@@ -282,7 +272,6 @@ textarea, input:not([type]), input[type=text], .search {
 .casting.fit .toss-btn { order: 3; margin-top: .5rem; padding: .65rem; }
 @media (max-height: 610px) {  /* 很矮的手機：再省一點空間 */
   .casting.fit { padding-top: .4rem; padding-bottom: .4rem; }
-  .casting.fit .seg { top: .4rem; }
   .casting.fit > .q { display: none; }
   .casting.fit .coin-tray { flex-basis: 140px; min-height: 140px; }
   .casting.fit .build { gap: 0; padding-top: .2rem; }
