@@ -303,3 +303,15 @@ table.mini th { background: #f8f0df; }
 .rec-title { font-weight: 700; }
 .rec-q { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .del { border: 0; background: transparent; color: var(--muted); font-size: 1rem; padding: .4rem; cursor: pointer; }
+
+/* 結果頁：直接解釋 */
+.answer h3 { margin-top: 0; }
+.ans-row { display: flex; gap: .6em; align-items: flex-start; margin: .5em 0; }
+.ans-row p { margin: 0; line-height: 1.75; font-size: 1.05em; }
+.ans-lbl { flex: none; background: var(--red); color: #fff; border-radius: 6px; padding: .1em .45em; font-size: .85em; margin-top: .25em; }
+.ans-lbl.alt { background: #6b5a3a; }
+.ans-key { margin: .8em 0; padding: .6em .7em; border-radius: 10px; background: rgba(168,58,42,.06); border: 1px solid rgba(168,58,42,.18); }
+.ans-key-h { font-weight: 700; margin-bottom: .3em; }
+.ans-topics { display: flex; flex-wrap: wrap; gap: .4em; }
+.ans-topic { border: 1px solid var(--line); background: var(--field); border-radius: 999px; padding: .35em .8em; font: inherit; font-size: .9em; color: inherit; }
+.ans-topic.active { background: var(--red); color: #fff; border-color: var(--red); }

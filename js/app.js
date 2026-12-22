@@ -92,6 +92,52 @@
     return `${f.hex.name}卦${L.label}：「${L.text}」`;
   }
 
+  // ---- 直接解釋：依所問的類別，先用白話說這一卦是什麼意思 ----
+  function topicText(hex, id) {
+    const i = (window.TOPIC_ORDER || []).indexOf(id);
+    return ((window.TOPIC_READ || {})[hex.n] || [])[i] || "";
+  }
+  function focusPlain(f) {
+    const pl = (window.PLAIN || {})[f.hex.n] || {};
+    if (f.part === "judgment") return pl.j;
+    if (f.part === "use") return pl.u;
+    return (pl.l || [])[f.line];
+  }
+  function focusName(f) {
+    if (f.part === "judgment") return `${f.hex.name}卦卦辭`;
+    if (f.part === "use") return `${f.hex.name}卦${f.hex.use.label}`;
+    return `${f.hex.name}卦${f.hex.lines[f.line].label}`;
+  }
+  function answerBody(c, id) {
+    const t = (window.QUESTION_TOPICS || []).find(x => x.id === id) || { name: "整體運勢" };
+    const now = topicText(c.ben, id), next = c.zhi ? topicText(c.zhi, id) : "";
+    return `
+      <div class="ans-row"><span class="ans-lbl">${c.zhi ? "現在" : "結論"}</span><p><b>${c.ben.name}卦</b>・問${esc(t.name)}：${esc(now)}</p></div>
+      ${c.zhi ? `<div class="ans-row"><span class="ans-lbl alt">之後</span><p>事情會往<b>${c.zhi.name}卦</b>發展：${esc(next)}</p></div>` : ""}
+      ${id === "health" ? `<p class="small muted">身體不舒服請找醫生，占卜只當作提醒。</p>` : ""}`;
+  }
+  function answerHTML(rec, c) {
+    const id = rec.topic || "overall";
+    const f = c.focus.primary[0];
+    const key = f ? focusPlain(f) : null;
+    const topics = window.QUESTION_TOPICS || [];
+    return `
+      <section class="card answer">
+        <h3>直接解釋</h3>
+        <div class="ans-body">${answerBody(c, id)}</div>
+        ${key ? `<div class="ans-key"><div class="ans-key-h">這次最要看的一句：${esc(focusName(f))}</div>${plainBox(key)}</div>` : ""}
+        <p class="small muted">換個角度看這一卦（點一下就換）：</p>
+        <div class="ans-topics">${topics.map(t => `<button class="ans-topic ${t.id === id ? "active" : ""}" data-topic="${t.id}">${esc(t.name)}</button>`).join("")}</div>
+      </section>`;
+  }
+  function bindAnswer(root, rec) {
+    const c = Yi.cast(rec.values);
+    root.querySelectorAll(".ans-topic").forEach(b => b.addEventListener("click", () => {
+      root.querySelectorAll(".ans-topic").forEach(x => x.classList.toggle("active", x === b));
+      root.querySelector(".ans-body").innerHTML = answerBody(c, b.dataset.topic);
+    }));
+  }
+
   function resultHTML(rec) {
     const c = Yi.cast(rec.values);
     const rule = window.READING_RULES[c.moving.length].rule;
@@ -108,8 +154,10 @@
         </div>
         <div class="values">${valuesRow}</div>
 
+        ${answerHTML(rec, c)}
+
         <section class="card guide">
-          <h3>怎麼讀這一卦？</h3>
+          <h3>經文怎麼讀？</h3>
           <p>變爻 ${c.moving.length} 個${c.moving.length ? `：${c.moving.map(i => c.ben.lines[i].label).join("、")}` : ""}。</p>
           <p class="rule">${rule}</p>
           <div class="focus">
@@ -194,6 +242,7 @@
     app.querySelector("#start").addEventListener("click", () => {
       const form = {
         question: app.querySelector("#q").value.trim(),
+        topic: (app.querySelector(".topic.active") || {}).dataset?.topic || "",
         practice: app.querySelector("#practice").checked,
         method
       };
@@ -227,7 +276,7 @@
         const rec = {
           id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
           time: Date.now(), values, methodId: m.id, methodName: m.name,
-          question: form.question, practice: form.practice,
+          question: form.question, topic: form.topic, practice: form.practice,
           note: "", outcome: ""
         };
         Store.saveRecord(rec);
@@ -245,6 +294,7 @@
       ${resultHTML(rec)}`;
     app.querySelector("#back").addEventListener("click", () => go(fresh ? "divine" : "records"));
     bindNotes(app, rec);
+    bindAnswer(app, rec);
     window.scrollTo(0, 0);
   }
 
