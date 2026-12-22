@@ -228,10 +228,9 @@ textarea, input:not([type]), input[type=text], .search {
 .sheen { position: absolute; inset: 3%; border-radius: 50%; opacity: .12; pointer-events: none; will-change: opacity;
   background: linear-gradient(125deg, rgba(255,236,190,0) 25%, rgba(255,236,190,.45) 45%, rgba(255,236,190,0) 62%); }
 /* 銅錢的側邊（厚度）：一圈圈銅色圓環疊起來。只用 border，不用遮罩和濾鏡，動畫才順。 */
-.rim { position: absolute; inset: 1.5%; border-radius: 50%; border: 3.5px solid #6f5631; backface-visibility: visible; }
-.rim:nth-child(3n+1) { border-color: #8a6c3c; }
-.rim:nth-child(3n+2) { border-color: #5e4828; }
-.rim:nth-child(4n) { border-color: #6b6a3e; } /* 帶一點銅綠 */
+/* 實心銅邊：每片高度＝銅錢厚度，用上下深、中間亮的漸層做出圓潤的銅邊；--lit 是這片受光多少 */
+.edge, .hole-wall { position: absolute; left: 50%; top: 50%; height: 10px; margin-top: -5px; backface-visibility: visible; }
+.hole-wall { width: 17.85px; margin-left: -8.93px; background: linear-gradient(to bottom, #2c2111, #5a4626 50%, #2c2111); }
 .coin-shadow {
   position: absolute; left: 0; top: 0; width: 84px; height: 84px; border-radius: 50%;
   background: radial-gradient(circle, rgba(0,0,0,.6) 0%, rgba(0,0,0,.3) 50%, transparent 70%);

@@ -8,14 +8,24 @@
 (function () {
   const VAL = window.Yi.VALUE_INFO;
   const SIZE = 84;          // 銅錢直徑（px）
-  const THICK = 6;          // 銅錢厚度（px）
-  const RIMS = 8;           // 側邊疊幾圈
+  const THICK = 10;         // 銅錢厚度（px）：做得比真錢稍厚，翻轉時才看得出是一塊實心的銅
+  const EDGE = 22;          // 外圈銅邊分幾片（片數越多越圓）
+  const HOLE = SIZE * .2125;  // 方孔邊長（量過圖片：孔寬約 21%）
 
+  // 實心銅錢：外圈是一片片窄銅片圍成的圓柱，方孔四周也有內壁，翻到側面時看得到厚度
   function coinHTML(i) {
-    const rims = Array.from({ length: RIMS }, (_, k) => {
-      const z = -THICK / 2 + (THICK * (k + .5)) / RIMS;
-      return `<i class="rim" style="transform: translateZ(${z.toFixed(2)}px)"></i>`;
+    const R = SIZE / 2 - .4;
+    const w = 2 * R * Math.tan(Math.PI / EDGE) + .8;
+    const edge = Array.from({ length: EDGE }, (_, k) => {
+      const a = 360 * k / EDGE;
+      const lit = .7 + .3 * Math.cos((a - 35) * Math.PI / 180);   // 固定一邊受光、一邊背光（直接算進顏色，不另外疊一層）
+      const c = (r, g, b) => `rgb(${Math.round(r * lit)},${Math.round(g * lit)},${Math.round(b * lit)})`;
+      const bg = `linear-gradient(to bottom,${c(62, 46, 23)},${c(154, 124, 71)} 22%,${c(209, 178, 115)} 46%,${c(160, 129, 74)} 70%,${c(74, 56, 32)})`;
+      return `<i class="edge" style="width:${w.toFixed(2)}px;margin-left:${(-w / 2).toFixed(2)}px;background:${bg};transform: rotateZ(${a}deg) translateY(${R.toFixed(2)}px) rotateX(90deg)"></i>`;
     }).join("");
+    const walls = [0, 90, 180, 270].map(a =>
+      `<i class="hole-wall" style="transform: rotateZ(${a}deg) translateY(${(HOLE / 2).toFixed(2)}px) rotateX(90deg)"></i>`).join("");
+    const rims = edge + walls;
     return `
       <div class="coin-shadow" data-i="${i}"></div>
       <div class="coin" data-i="${i}">
