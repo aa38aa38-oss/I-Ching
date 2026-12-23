@@ -1,11 +1,11 @@
 // 離線快取：安裝到手機主畫面後，沒有網路也能卜卦。
 // 修改任何檔案後，把 VERSION 加一，手機才會抓到新版。
-const VERSION = "yi-v16";
+const VERSION = "yi-v17";
 // 圖卡插畫比較大，看過的才存起來；改版時不會清掉。重畫圖片時把這個名稱加一。
 const CARD_CACHE = "yi-cards-1";
 const FILES = [
   "./", "index.html", "css/style.css", "manifest.webmanifest",
-  "js/data/hexagrams.js", "js/data/basics.js", "js/data/plain.js", "js/data/questions.js", "js/data/topics.js", "js/data/cards.js", "js/core.js",
+  "js/data/hexagrams.js", "js/data/basics.js", "js/data/plain.js", "js/data/questions.js", "js/data/topics.js", "js/data/cards.js", "js/data/changes.js", "js/changes.js", "js/core.js",
   "js/methods/index.js", "js/methods/coins.js", "js/app.js",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",
   "img/bg.webp", "img/coin-front.webp", "img/coin-back.webp",

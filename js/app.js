@@ -126,6 +126,7 @@
         <h3>直接解釋</h3>
         <div class="ans-body">${answerBody(c, id)}</div>
         ${key ? `<div class="ans-key"><div class="ans-key-h">這次最要看的一句：${esc(focusName(f))}</div>${plainBox(key)}</div>` : ""}
+        <p class="chg-link"><a class="btn" href="#/change/${c.ben.n}/${rec.values.map(v => v === 6 || v === 9 ? 1 : 0).join("")}">用圖卡看這次的變化</a></p>
         <p class="small muted">換個角度看這一卦（點一下就換）：</p>
         <div class="ans-topics">${topics.map(t => `<button class="ans-topic ${t.id === id ? "active" : ""}" data-topic="${t.id}">${esc(t.name)}</button>`).join("")}</div>
       </section>`;
@@ -301,7 +302,7 @@
   // ---------- 學習 ----------
   function viewLearn(sub) {
     sub = sub || "intro";
-    const tabs = [["intro", "入門"], ["trigrams", "八卦"], ["cards", "圖卡"], ["hexagrams", "六十四卦"]];
+    const tabs = [["intro", "入門"], ["trigrams", "八卦"], ["cards", "圖卡"], ["change", "變卦"], ["hexagrams", "六十四卦"]];
     app.innerHTML = `
       <div class="subtabs">${tabs.map(([k, n]) => `<a href="#/learn/${k}" class="${k === sub ? "active" : ""}">${n}</a>`).join("")}</div>
       <div id="learn-body"></div>`;
@@ -309,6 +310,10 @@
     if (sub === "intro") body.innerHTML = learnIntro();
     if (sub === "trigrams") body.innerHTML = learnTrigrams();
     if (sub === "cards") body.innerHTML = learnCards();
+    if (sub === "change") {
+      body.innerHTML = learnChange();
+      body.querySelector("#chg-rand").addEventListener("click", () => go(randomChange()));
+    }
     if (sub === "hexagrams") {
       body.innerHTML = learnHexagrams();
       const input = body.querySelector("#hexsearch");
@@ -416,6 +421,127 @@
       </section>`;
   }
 
+  // ---------- 變卦（4096 種） ----------
+  const Seen = {
+    all() { return new Set(Store.get("yi.seenChanges", [])); },
+    add(i) { const s = Seen.all(); if (!s.has(i)) { s.add(i); Store.set("yi.seenChanges", [...s]); } return s.size; }
+  };
+  const randomChange = () => `change/${1 + Math.floor(Math.random() * 64)}/${pick(window.Changes.masks)}`;
+  const moveName = m => m.length === 0 ? "都沒變" : m.length === 6 ? "六爻全變" : `第 ${m.map(i => i + 1).join("、")} 爻變`;
+
+  function learnChange() {
+    const seen = Seen.all();
+    const per = {};
+    seen.forEach(i => { const n = Math.floor((i - 1) / 64) + 1; per[n] = (per[n] || 0) + 1; });
+    return `
+      <section class="card chg-intro">
+        <h2>變卦是什麼？</h2>
+        <p>把卦想成一張圖。<b>有的線會變，圖就換成另一張</b>：第一張是「現在」，第二張是「之後」。</p>
+        <div class="chg-demo">
+          <figure><img src="${cardImg(1)}" alt="" width="864" height="1152"><figcaption>現在：乾</figcaption></figure>
+          <span>第 1 爻變<br>→</span>
+          <figure><img src="${cardImg(44)}" alt="" width="864" height="1152"><figcaption>之後：姤</figcaption></figure>
+        </div>
+        <ol class="chg-steps">
+          <li><b>一個卦有 6 條線</b>，每一條叫一「爻」。從最下面往上數，最下面是第 1 爻。</li>
+          <li><b>線有兩種：</b>整條的叫「陽」，中間斷開的叫「陰」。</li>
+          <li><b>每一爻有 4 種結果：</b>陽不變、陰不變、陽變陰、陰變陽。</li>
+          <li><b>6 條線都有 4 種</b>，4×4×4×4×4×4，一共 4096 種。</li>
+        </ol>
+        <p><b>第幾爻變，代表事情走到哪裡：</b></p>
+        <ul class="chg-stage">${window.Changes.STAGE.map((s, i) => `<li><b>第 ${i + 1} 爻</b>${s}</li>`).join("")}</ul>
+        <p class="muted">不用背。先隨便抽幾種來看，看多了就懂。</p>
+        <div class="row"><a class="btn primary" href="#/change/1/100000">看第一個例子</a><button class="btn" id="chg-rand">隨機抽一種</button></div>
+        <p class="small muted">你看過 ${seen.size} / 4096 種</p>
+      </section>
+      <section class="card">
+        <h2>選一張圖開始</h2>
+        <p class="muted">每張圖都有 64 種變化。</p>
+        <div class="cardgrid mini">
+          ${window.HEXAGRAMS.map(h => `
+            <a href="#/change/${h.n}"><img src="${cardImg(h.n)}" alt="" width="864" height="1152" loading="lazy" decoding="async">
+              <b>${h.n} ${h.name}</b><span>${per[h.n] ? `看過 ${per[h.n]} 種` : "還沒看"}</span></a>`).join("")}
+        </div>
+      </section>`;
+  }
+
+  function viewChangeList(n) {
+    const h = Yi.hexByNumber(Number(n));
+    if (!h) return go("learn/change");
+    const seen = Seen.all();
+    const groups = [[], [], [], [], [], [], []];
+    window.Changes.masks.forEach(m => { const r = window.Changes.analyze(h.n, m); groups[r.count].push([m, r]); });
+    const title = ["都沒有變", "1 爻變", "2 爻變", "3 爻變", "4 爻變", "5 爻變", "6 爻全變"];
+    app.innerHTML = `
+      <div class="toolbar"><a class="btn ghost small" href="#/learn/change">← 變卦</a><span class="spacer"></span><a class="btn ghost small" href="#/hex/${h.n}">看${h.name}卦圖卡</a></div>
+      <section class="card">
+        <h2>${h.name}卦的 64 種變化</h2>
+        <p>「${window.CARDS[h.n].key}」，會變成哪一張圖？先從「1 爻變」看起，最好懂。</p>
+        ${groups.map((g, i) => `
+          <details class="chg-group" ${i === 1 ? "open" : ""}><summary>${title[i]}（${g.length} 種）</summary>
+            <div class="cardgrid mini">${g.map(([m, r]) => `
+              <a href="#/change/${h.n}/${m}"><img src="${cardImg(r.zhi.n)}" alt="" width="864" height="1152" loading="lazy" decoding="async">
+                <b>${i ? "→ " : ""}${r.zhi.name}</b><span>${moveName(r.moving)}${seen.has(r.index) ? " ✓" : ""}</span></a>`).join("")}</div>
+          </details>`).join("")}
+      </section>`;
+    window.scrollTo(0, 0);
+  }
+
+  function viewChange(n, mask, keepScroll) {
+    const h = Yi.hexByNumber(Number(n));
+    if (!h) return go("learn/change");
+    if (mask === undefined) return viewChangeList(n);
+    if (!/^[01]{6}$/.test(mask)) return go(`change/${h.n}`);
+    const r = window.Changes.analyze(h.n, mask);
+    const { ben, zhi, moving } = r;
+    const seen = Seen.add(r.index);
+    const at = i => { const k = (i + 4096) % 4096; return `#/change/${Math.floor(k / 64) + 1}/${window.Changes.masks[k % 64]}`; };
+    const bar = yang => `<span class="hexfig small"><span class="yao ${yang ? "yang" : "yin"}"><i></i><i></i></span></span>`;
+    const side = (x, cap) => `<a class="chg-side" href="#/hex/${x.n}"><em>${cap}</em><img src="${cardImg(x.n)}" alt="${x.name}卦插畫：${window.CARDS[x.n].key}" width="864" height="1152"><b>${x.name}</b><span>${window.CARDS[x.n].key}</span></a>`;
+    app.innerHTML = `
+      <div class="toolbar">
+        <a class="btn ghost small" href="#/change/${h.n}">← ${h.name}卦 64 種</a><span class="spacer"></span>
+        <a class="btn ghost small" href="${at(r.index - 2)}" aria-label="上一種">‹ 上一種</a>
+        <a class="btn ghost small" href="${at(r.index)}" aria-label="下一種">下一種 ›</a>
+      </div>
+      <section class="card chg">
+        <p class="small muted">第 ${r.index} 種 / 4096（你看過 ${seen} 種）</p>
+        <h2>${r.count ? `${ben.name} → ${zhi.name}` : `${ben.name}，沒有變`}</h2>
+        <div class="chg-pair ${r.count ? "" : "one"}">${side(ben, r.count ? "現在" : "現在和之後")}${r.count ? `<span class="chg-arrow">→</span>${side(zhi, "之後")}` : ""}</div>
+
+        <h3>哪幾爻有變？</h3>
+        <p class="small muted">點任何一條線，就能改成「變」或「不變」。</p>
+        <div class="chg-lines">
+          ${[5, 4, 3, 2, 1, 0].map(i => `
+            <button class="chg-line ${mask[i] === "1" ? "on" : ""}" data-i="${i}" aria-pressed="${mask[i] === "1"}">
+              <span class="chg-no">第 ${i + 1} 爻</span>${bar(ben.bits[i] === "1")}
+              <span class="chg-st">${mask[i] === "1" ? `${ben.bits[i] === "1" ? "陽變陰" : "陰變陽"}` : "不變"}</span>${bar(zhi.bits[i] === "1")}
+            </button>`).join("")}
+        </div>
+        <p class="chg-how"><span class="sig s${r.sign === "+" ? "p" : r.sign === "-" ? "m" : "e"}">${r.signText}</span>${r.how}</p>
+      </section>
+      ${r.answers.map(a => `
+        <section class="card chg-ans">
+          <h3>問：「${a.q}」</h3>
+          <p><span class="ans-lbl">現在</span>${esc(a.now)}</p>
+          ${a.steps.length ? `<div class="chg-turn"><b>變化在這裡</b><ul>${a.steps.map(s => `<li class="${s.main ? "main" : ""}"><b>第 ${s.i + 1} 爻・${s.stage}${s.main ? "（重點）" : ""}</b>${esc(s.text)}</li>`).join("")}
+            ${a.still ? `<li class="main"><b>沒變的第 ${a.still.i + 1} 爻（重點）</b>${esc(a.still.text)}</li>` : ""}</ul></div>` : ""}
+          ${a.next ? `<p><span class="ans-lbl alt">之後</span>${esc(a.next)}</p>` : ""}
+          <p class="chg-end"><b>所以：</b>${a.end}</p>
+        </section>`).join("")}
+      <div class="row"><a class="btn primary" href="${at(r.index)}">看下一種</a><button class="btn" id="chg-rand">隨機抽一種</button></div>
+      <p class="small muted">這是學習用的示範回答，只供參考；投資理財請自己評估風險。</p>`;
+    app.querySelectorAll(".chg-line").forEach(b => b.addEventListener("click", () => {
+      const i = Number(b.dataset.i);
+      const m = mask.slice(0, i) + (mask[i] === "1" ? "0" : "1") + mask.slice(i + 1);
+      history.replaceState(null, "", `#/change/${h.n}/${m}`);
+      viewChange(h.n, m, true);
+      app.querySelector(`.chg-line[data-i="${i}"]`).focus({ preventScroll: true });
+    }));
+    app.querySelector("#chg-rand").addEventListener("click", () => go(randomChange()));
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+
   function learnHexagrams() {
     return `
       <section class="card">
@@ -443,6 +569,7 @@
         <a class="btn ghost small" href="#/hex/${next}">${Yi.hexByNumber(next).name} ›</a>
       </div>
       ${pictureCard(h)}
+      <p class="chg-link"><a class="btn" href="#/change/${h.n}">看${h.name}卦的 64 種變化</a></p>
       ${textBlock(h)}`;
     window.scrollTo(0, 0);
   }
@@ -646,11 +773,12 @@
   function route() {
     leaveMethod();
     const [page, arg, extra] = location.hash.replace(/^#\/?/, "").split("/");
-    const tab = ["learn", "hex"].includes(page) ? "learn" : page === "record" ? (extra === "new" ? "divine" : "records") : page === "cast" ? "divine" : (page || "divine");
+    const tab = ["learn", "hex", "change"].includes(page) ? "learn" : page === "record" ? (extra === "new" ? "divine" : "records") : page === "cast" ? "divine" : (page || "divine");
     document.querySelectorAll(".tabbar a").forEach(a => a.classList.toggle("active", a.dataset.tab === tab));
     switch (page) {
       case "learn": viewLearn(arg); break;
       case "hex": viewHex(arg); break;
+      case "change": viewChange(arg, extra); break;
       case "practice": viewPractice(arg); break;
       case "records": viewRecords(); break;
       case "cast":
