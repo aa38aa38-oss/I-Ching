@@ -301,13 +301,14 @@
   // ---------- 學習 ----------
   function viewLearn(sub) {
     sub = sub || "intro";
-    const tabs = [["intro", "入門"], ["trigrams", "八卦"], ["hexagrams", "六十四卦"]];
+    const tabs = [["intro", "入門"], ["trigrams", "八卦"], ["cards", "圖卡"], ["hexagrams", "六十四卦"]];
     app.innerHTML = `
       <div class="subtabs">${tabs.map(([k, n]) => `<a href="#/learn/${k}" class="${k === sub ? "active" : ""}">${n}</a>`).join("")}</div>
       <div id="learn-body"></div>`;
     const body = app.querySelector("#learn-body");
     if (sub === "intro") body.innerHTML = learnIntro();
     if (sub === "trigrams") body.innerHTML = learnTrigrams();
+    if (sub === "cards") body.innerHTML = learnCards();
     if (sub === "hexagrams") {
       body.innerHTML = learnHexagrams();
       const input = body.querySelector("#hexsearch");
@@ -374,6 +375,47 @@
       </section>`;
   }
 
+  // ---------- 圖卡（看圖記卦） ----------
+  const cardImg = n => `img/cards/${String(n).padStart(2, "0")}.webp`;
+
+  function learnCards() {
+    return `
+      <section class="card">
+        <h2>看圖記卦</h2>
+        <p class="muted">先看圖、記住紅字那句話，再點進去看意思。</p>
+        <div class="cardgrid">
+          ${window.HEXAGRAMS.map(h => `
+            <a href="#/hex/${h.n}">
+              <img src="${cardImg(h.n)}" alt="" width="864" height="1152" loading="lazy" decoding="async">
+              <b>${h.n} ${h.name}</b><span>${window.CARDS[h.n].key}</span>
+            </a>`).join("")}
+        </div>
+      </section>`;
+  }
+
+  function pictureCard(h) {
+    const c = (window.CARDS || {})[h.n];
+    if (!c) return "";
+    const { upper, lower } = Yi.trigrams(h);
+    const lake = t => t.nature === "澤" ? "澤（湖）" : t.nature;
+    const both = upper === lower ? "也是" : "是";
+    return `
+      <section class="picard">
+        <img src="${cardImg(h.n)}" alt="${h.name}卦插畫：${c.key}" width="864" height="1152">
+        <div class="pic-body">
+          <div class="pic-head">
+            <span class="pic-name${h.name.length > 1 ? " two" : ""}">${h.name}</span>
+            <div><b>${Yi.fullName(h)}</b><span>第 ${h.n} 卦・${c.py}</span><span>上面是${lake(upper)}，下面${both}${lake(lower)}</span></div>
+            ${hexFigure(h.bits, [], { small: true })}
+          </div>
+          <p class="pic-key">${c.key}</p>
+          <dl>${c.see.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+          <p><b>意思：</b>${c.mean}</p>
+          <p><b>例子：</b>${c.eg}</p>
+        </div>
+      </section>`;
+  }
+
   function learnHexagrams() {
     return `
       <section class="card">
@@ -395,12 +437,12 @@
     const prev = h.n > 1 ? h.n - 1 : 64, next = h.n < 64 ? h.n + 1 : 1;
     app.innerHTML = `
       <div class="toolbar">
-        <a class="btn ghost small" href="#/learn/hexagrams">← 六十四卦</a>
+        <a class="btn ghost small" href="#/learn/cards">← 圖卡</a>
         <span class="spacer"></span>
         <a class="btn ghost small" href="#/hex/${prev}">‹ ${Yi.hexByNumber(prev).name}</a>
         <a class="btn ghost small" href="#/hex/${next}">${Yi.hexByNumber(next).name} ›</a>
       </div>
-      <div class="hexpair">${hexCard(h, [], `第 ${h.n} 卦`)}</div>
+      ${pictureCard(h)}
       ${textBlock(h)}`;
     window.scrollTo(0, 0);
   }

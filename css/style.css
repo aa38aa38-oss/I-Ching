@@ -342,3 +342,28 @@ table.mini th { background: #f8f0df; }
 .ans-topics { display: flex; flex-wrap: wrap; gap: .4em; }
 .ans-topic { border: 1px solid var(--line); background: var(--field); border-radius: 999px; padding: .35em .8em; font: inherit; font-size: .9em; color: inherit; }
 .ans-topic.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* 圖卡（看圖記卦） */
+.cardgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .7rem; }
+.cardgrid a { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); background: #f9f0da; border: 2px solid var(--gold); border-radius: 8px; overflow: hidden; }
+.cardgrid img { width: 100%; height: auto; display: block; background: var(--gold-soft); }
+.cardgrid b { color: #8f2f22; font-size: 1.15rem; padding: .35rem .5rem 0; }
+.cardgrid span { font-size: .9rem; line-height: 1.4; padding: 0 .5rem .5rem; }
+.picard { background: #f9f0da; border: 3px solid #d6a94a; outline: 6px solid #8f2f22; margin: 6px 6px 1.4rem; }
+.picard > img { width: 100%; height: auto; display: block; border-bottom: 3px solid #d6a94a; background: var(--gold-soft); }
+.pic-body { padding: .9rem 1rem 1rem; }
+.pic-body p { margin: .5rem 0 0; }
+.pic-body p b, .pic-body dt { color: #8f2f22; }
+.pic-head { display: flex; align-items: center; gap: .8rem; }
+.pic-head > div:nth-child(2) { flex: 1; min-width: 0; }
+.pic-head div > span { display: block; color: #6b5236; font-size: .9rem; }
+.pic-name { font-size: 3.6rem; line-height: 1.05; font-weight: 700; color: #8f2f22; white-space: nowrap; }
+.pic-name.two { font-size: 2.5rem; }
+.pic-body .pic-key { background: #8f2f22; color: #fff4d6; font-weight: 700; font-size: 1.2rem; text-align: center; padding: .5rem .4rem; margin: .8rem 0 .4rem; }
+.pic-body dl { margin: 0; }
+.pic-body dl > div { display: flex; gap: .7rem; padding: .45rem 0; border-bottom: 1px solid #dcc48f; }
+.pic-body dt { flex: 0 0 38%; font-weight: 700; }
+.pic-body dd { margin: 0; flex: 1; }
+.subtabs a { white-space: nowrap; padding-left: .3rem; padding-right: .3rem; }
+.pic-head b { display: block; white-space: nowrap; }
+.pic-head div > span, .pic-body p, .pic-body dd, .cardgrid span { text-wrap: pretty; }
