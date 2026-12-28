@@ -813,7 +813,7 @@
     if (page !== "record") window.scrollTo(0, 0);
   }
 
-  window.Exam.init(app, { Store, pick, shuffle, go, hexFigure });
+  window.Exam.init(app, { Store, pick, shuffle, go, hexFigure, triFigure });
   window.Course.init(app, { Store, esc, pick, shuffle, go, hexFigure, triFigure });
   window.addEventListener("hashchange", route);
   route();

@@ -36,7 +36,11 @@
   }
 
   // ---------- 出題 ----------
-  const about = h => `<b>${h.name}卦：${CARDS[h.n].key}</b><br>${CARDS[h.n].mean}`;
+  // 上下兩個元素：名稱和它帶來的感覺，讓人可以從畫面推出意思。
+  const ELEM = { "111": ["天", "強壯、主動"], "000": ["地", "包容、配合"], "100": ["雷", "震動、行動"], "010": ["水", "危險、困難"], "001": ["山", "停住、穩重"], "011": ["風", "溫和、慢慢進入"], "101": ["火", "光明、熱情"], "110": ["湖", "開心、交流"] };
+  const elems = h => `<div class="xelem">${[["上面", h.bits.slice(3)], ["下面", h.bits.slice(0, 3)]].map(([w, b]) => `<div>${X.triFigure(b)}<div><b>${w}${ELEM[b][0]}</b><small>${ELEM[b][1]}</small></div></div>`).join("")}</div>`;
+  const mix = h => `<span class="xmix">${window.COURSE[h.n].mix}</span>`;
+  const about = h => `<b>${h.name}卦：${CARDS[h.n].key}</b><br>${mix(h)}${CARDS[h.n].mean}`;
   const choice = (h, i, ask, label) => ({
     kind: "choice", hexes: [h], ask,
     opts: X.shuffle([h, ...three(h, i)]).map(x => ({ html: label(x), ok: x === h, h: x })),
@@ -44,21 +48,21 @@
   });
   const make = {
     pick: (h, i) => clear(h, i) && three(h, i).length === 3 && choice(h, i,
-      `<p class="xtopic">有人問${tName(i)}</p><p class="cq">「${EXAM_ASK[i]}」</p><div class="xdrew">${img(h)}<div><span class="muted">卜到</span><b>${h.name}卦</b>${X.hexFigure(h.bits)}</div></div><p>哪一句最像這一卦的意思？</p>`,
+      `<p class="xtopic">有人問${tName(i)}</p><p class="cq">「${EXAM_ASK[i]}」</p><div class="xdrew">${img(h)}<div><span class="muted">卜到</span><b>${h.name}卦</b>${elems(h)}</div></div><p>哪一句最像這一卦的意思？</p>`,
       x => says(x, i)),
     which: (h, i) => clear(h, i) && three(h, i).length === 3 && Object.assign(choice(h, i,
       `<p class="xtopic">有人問${tName(i)}</p><p class="cq">「${says(h, i)}」</p><p>這是卜到哪一卦的解釋？</p>`,
       x => `${img(x)}<b>${x.name}</b>`), { pics: true }),
     name: h => ({
       kind: "choice", hexes: [h],
-      ask: `<div class="xdrew">${img(h)}<div><b>${h.name}</b>${X.hexFigure(h.bits)}</div></div><p class="cq">為什麼叫「${h.name}」？</p>`,
+      ask: `<div class="xdrew">${img(h)}<div><b>${h.name}</b>${elems(h)}</div></div><p class="cq">為什麼叫「${h.name}」？</p>`,
       opts: X.shuffle([h, ...X.shuffle(H.filter(x => x !== h && alike(NAMES[x.n][2], NAMES[h.n][2]) < .2)).slice(0, 3)]).map(x => ({ html: NAMES[x.n][2], ok: x === h, h: x })),
       why: () => `${NAMES[h.n][0]}<br>${NAMES[h.n][1]}`
     }),
     fill: h => {
       const [text, ...bad] = EXAM_FILL[h.n], good = [...text.matchAll(/\[(.+?)\]/g)].map(m => m[1]);
       return { kind: "fill", hexes: [h], text, good, cards: X.shuffle([...good, ...bad]),
-        ask: `<div class="xdrew">${img(h)}<div><b>${h.name}卦</b>${X.hexFigure(h.bits)}</div></div>`,
+        ask: `<div class="xdrew">${img(h)}<div><b>${h.name}卦</b>${elems(h)}</div></div>`,
         why: () => `${about(h)}<br>例如：${CARDS[h.n].eg}` };
     },
     link: (h, i, topical) => {

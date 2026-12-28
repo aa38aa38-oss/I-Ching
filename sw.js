@@ -1,6 +1,6 @@
 // 離線快取：安裝到手機主畫面後，沒有網路也能卜卦。
 // 修改任何檔案後，把 VERSION 加一，手機才會抓到新版。
-const VERSION = "yi-v19";
+const VERSION = "yi-v20";
 // 圖卡插畫比較大，看過的才存起來；改版時不會清掉。重畫圖片時把這個名稱加一。
 const CARD_CACHE = "yi-cards-1";
 const FILES = [

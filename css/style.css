@@ -543,3 +543,9 @@ table.mini th { background: #f8f0df; }
 .xok { color: var(--green); } .xno { color: var(--red); }
 .xsay span { display: block; font-size: .85rem; color: var(--muted); }
 .chg-link .btn { margin: .2rem; }
+.xelem { display: grid; gap: .7rem; margin: .5rem 0 0 .3rem; }
+.xelem > div { display: grid; grid-template-columns: 62px 1fr; gap: .7rem; align-items: center; }
+.xelem .hexfig { width: 62px; margin: 0; }
+.xelem b { display: block; font-size: 1.05rem; line-height: 1.4; margin: 0; }
+.xelem small { display: block; font-size: .85rem; line-height: 1.4; color: var(--muted); }
+.xmix { display: block; margin: .2rem 0; padding-left: .6rem; border-left: 3px solid var(--gold); }
