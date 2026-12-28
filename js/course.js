@@ -182,6 +182,8 @@
           <h2>${h.name}＝${nat(up)}＋${nat(lo)}</h2>
           <div class="csplit">${half(up, "上面")}${half(lo, "下面")}</div>
           <p class="chook">${c.mix}</p>
+          <h2 class="xgap">為什麼叫「${h.name}」？</h2>
+          <p><b>${window.NAMES[h.n][0]}</b></p><p>${window.NAMES[h.n][1]}</p>
         </section>
         <section class="card cstep">
           <h2>換你排一次</h2>

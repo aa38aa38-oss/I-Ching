@@ -502,3 +502,44 @@ table.mini th { background: #f8f0df; }
 .cnames b { color: #8f2f22; }
 .cend { text-align: center; }
 @media (prefers-reduced-motion: reduce) { .cdot::before { animation: none !important; } .cband { transition: none; } }
+
+/* 卦意考試 */
+.xgap { margin-top: 1.2rem; }
+.ans-topic { min-height: 44px; cursor: pointer; }
+.ans-topic:disabled { opacity: .5; cursor: default; }
+.xtopic { display: inline-block; background: var(--red-soft); color: #8f2f22; border-radius: 999px; padding: .1rem .8rem; font-size: .95rem; }
+.xdrew { display: grid; grid-template-columns: 108px 1fr; gap: 1rem; align-items: center; margin: .6rem 0; }
+.xdrew img { width: 100%; height: auto; display: block; border: 2px solid var(--gold); border-radius: 6px; }
+.xdrew b { font-size: 1.6rem; color: #8f2f22; margin: 0 .3rem; }
+.xdrew .hexfig { width: 84px; margin: .5rem 0 0 .3rem; }
+.xfrom { display: block; margin-left: auto; padding-left: .6rem; flex: none; color: var(--muted); }
+.xfill { font-size: 1.25rem; line-height: 2.5; }
+.xslot { font: inherit; line-height: 1.6; min-width: 4.4em; min-height: 44px; padding: 0 .5em; margin: 0 .15em; vertical-align: middle; color: #8f2f22; font-weight: 700; background: var(--field); border: 2px dashed var(--gold); border-radius: 8px; cursor: pointer; }
+.xslot.full { border-style: solid; }
+.xslot.right { background: #e3f1e6; border-color: var(--green); color: var(--ink); }
+.xslot.wrong { background: var(--red-soft); border-color: var(--red); text-decoration: line-through; }
+.xfix { color: var(--green); margin: 0 .2em; }
+.xcards { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: .5rem 0 .8rem; }
+.xcards .btn { min-height: 50px; font-size: 1.1rem; }
+.xcards .btn:disabled { opacity: .35; }
+.xlink { position: relative; display: grid; grid-template-columns: 88px 1fr; gap: 34px; margin-top: .6rem; }
+.xlink svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.xlink line { stroke: var(--green); stroke-width: 4; stroke-linecap: round; }
+.xlink > div { display: grid; gap: .5rem; grid-auto-rows: 1fr; }
+.xlink button { font: inherit; line-height: 1.5; color: var(--ink); background: var(--field); border: 2px solid var(--line); border-radius: 10px; padding: .35rem .6rem; min-height: 92px; cursor: pointer; }
+.xlink [data-l] { display: grid; justify-items: center; align-content: center; padding: .3rem; }
+.xlink [data-r] { text-align: left; }
+.xlink img { width: 48px; height: auto; border-radius: 4px; }
+.xlink .on { border-color: var(--red); background: var(--red-soft); }
+.xlink .right { border-color: var(--green); background: #e3f1e6; }
+.xlink .wrong { border-color: var(--red); background: var(--red-soft); }
+.xtip { min-height: 1.8em; margin: .5rem 0 0; }
+.xmean { display: grid; grid-template-columns: 92px 1fr; gap: .9rem; align-items: start; color: var(--ink); text-decoration: none; content-visibility: auto; contain-intrinsic-size: auto 210px; }
+.xmean img { width: 100%; height: auto; display: block; border: 2px solid var(--gold); border-radius: 6px; }
+.xmean h3 { margin: 0; display: flex; align-items: baseline; gap: .6rem; }
+.xmean h3 small { margin-left: auto; font-size: .85rem; font-weight: 400; }
+.xmean b { color: #8f2f22; }
+.xmean p { margin: .25rem 0; }
+.xok { color: var(--green); } .xno { color: var(--red); }
+.xsay span { display: block; font-size: .85rem; color: var(--muted); }
+.chg-link .btn { margin: .2rem; }
