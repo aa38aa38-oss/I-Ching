@@ -407,3 +407,98 @@ table.mini th { background: #f8f0df; }
 .chg-group summary { font-weight: 700; padding: .6rem 0; cursor: pointer; }
 .chg-link { text-align: center; }
 .chg-link .btn { display: inline-block; text-decoration: none; }
+
+/* 看圖學易經課程 */
+.subtabs:has(a[href="#/learn/course"]) { display: grid; grid-template-columns: repeat(3, 1fr); }
+@media (min-width: 600px) { .subtabs:has(a[href="#/learn/course"]) { grid-template-columns: repeat(6, 1fr); } }
+.cbar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; margin-top: .7rem; }
+.cbar i { display: block; height: 100%; background: var(--red); }
+.tripic { display: block; aspect-ratio: 1; background-size: 190%; background-repeat: no-repeat; border: 2px solid var(--gold); border-radius: 8px; }
+.tripic.sm { width: 52px; flex: none; }
+.cbasic { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.cbasic a { color: var(--ink); text-decoration: none; }
+.cbasic b { display: block; margin-top: .3rem; }
+.cbasic a > span:last-child { font-size: .85rem; color: var(--muted); }
+.cch summary { display: flex; align-items: center; gap: .8rem; cursor: pointer; list-style: none; }
+.cch summary::-webkit-details-marker { display: none; }
+.cch summary::after { content: "＋"; margin-left: auto; color: var(--red); font-size: 1.3rem; }
+.cch[open] summary::after { content: "－"; }
+.cch summary b, .cch summary small { display: block; }
+.cch summary small { color: var(--muted); }
+.cgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: .8rem; }
+.cgrid a { color: var(--ink); text-decoration: none; text-align: center; line-height: 1.5; }
+.cgrid img { width: 100%; height: auto; display: block; border: 2px solid var(--line); border-radius: 6px; filter: grayscale(1) opacity(.6); }
+.cgrid .got img { filter: none; border-color: var(--gold); }
+.cgrid .got b { color: #8f2f22; }
+.cstep h2 { text-wrap: balance; }
+.cstep p { text-wrap: pretty; }
+.chint { color: var(--muted); }
+.cnav { display: flex; gap: .6rem; margin-top: .8rem; }
+.cnav .btn { flex: 1; min-height: 48px; }
+.ctri { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 1rem; text-align: center; }
+.ctri.one { grid-template-columns: minmax(0, 200px); justify-content: center; }
+.ctri .hexfig { width: 100px; margin-bottom: .6rem; }
+.cbig { display: block; font-size: 2.6rem; line-height: 1.2; color: #8f2f22; }
+.cshape { text-align: center; font-weight: 700; margin-top: .8rem; }
+.chook { background: var(--gold-soft); border-radius: 10px; padding: .6rem .8rem; }
+.csteps { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; }
+.csteps button { width: 100%; min-height: 44px; font: inherit; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.csteps .past { color: #8f2f22; border-color: var(--gold); }
+.csteps .on { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+.cpic { position: relative; max-width: min(100%, 48vh); margin: .6rem auto; border: 3px solid #d6a94a; border-radius: 6px; overflow: hidden; background: var(--gold-soft); }
+.cpic img { width: 100%; height: auto; display: block; }
+.cdot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: #fff; cursor: pointer; }
+.cdot::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 3px solid #fff; background: rgba(143, 47, 34, .55); box-shadow: 0 0 0 2px rgba(60, 20, 10, .55); z-index: -1; }
+.cdot { z-index: 1; display: grid; place-items: center; line-height: 1; }
+.cdot:not(.seen)::before { animation: cpulse 1.6s ease-in-out infinite; }
+.cdot.seen::before { background: rgba(143, 47, 34, .25); }
+.cdot.on::before { background: var(--red); inset: 3px; }
+@keyframes cpulse { 50% { transform: scale(1.2); } }
+.csay { min-height: 3.6rem; }
+.csay p { margin: .15rem 0; }
+.csay > b { font-size: 1.15rem; color: #8f2f22; }
+.pic-key { background: #8f2f22; color: #fff4d6; font-weight: 700; font-size: 1.2rem; text-align: center; padding: .5rem .4rem; }
+.csplit { display: grid; gap: .5rem; max-width: 360px; margin: .4rem auto .8rem; }
+.csplit > div { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: .9rem; }
+.cfig { display: grid; gap: 9px; }
+.csplit b { white-space: nowrap; }
+.cbuild { display: grid; gap: .3rem; max-width: 320px; margin: .5rem auto; }
+.cbuild button { display: grid; grid-template-columns: 1.6rem 1fr; align-items: center; gap: .6rem; min-height: 44px; padding: 0 .9rem; font: inherit; color: var(--muted); background: var(--field); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.cslot:empty { height: 14px; border: 1px dashed var(--gold); border-radius: 3px; }
+.cbuild .right { background: #e3f1e6; border-color: var(--green); }
+.cbuild .wrong { background: var(--red-soft); border-color: var(--red); }
+.cclimb { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; max-width: 460px; margin: .5rem auto; }
+.cclimb .cpic { margin: 0; max-width: none; }
+.cband { position: absolute; left: 0; right: 0; height: 16.68%; background: rgba(35, 24, 16, .8); transition: opacity .5s; }
+.cband.lit { opacity: 0; }
+.cband[data-b="5"] { top: 0; } .cband[data-b="4"] { top: 16.66%; } .cband[data-b="3"] { top: 33.33%; }
+.cband[data-b="2"] { top: 50%; } .cband[data-b="1"] { top: 66.66%; } .cband[data-b="0"] { top: 83.33%; }
+.cladder { display: grid; grid-template-rows: repeat(6, 1fr); gap: 3px; }
+.cladder button { display: grid; grid-template-columns: 1rem 1.9rem 1fr; align-items: center; gap: .3rem; padding: 0 .5rem; font: inherit; color: var(--ink); background: var(--field); border: 2px solid var(--line); border-radius: 8px; cursor: pointer; }
+.cladder button:disabled { opacity: .5; cursor: default; }
+.cladder .on { border-color: var(--red); background: var(--red-soft); }
+.cno { font-size: .85rem; color: var(--muted); }
+.cem, .cemo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Yi Kai", sans-serif; }
+.cem { font-size: 1.4rem; line-height: 1.1; text-align: center; }
+.cline { min-height: 12rem; }
+.cmemo { display: flex; align-items: center; gap: .8rem; }
+.cmemo b, .cmemo span.muted { display: block; }
+.cmemo b { font-size: 1.25rem; line-height: 1.35; color: #8f2f22; }
+.cemo { font-size: 2.8rem; line-height: 1.15; }
+.cq { font-size: 1.15rem; font-weight: 700; }
+.cq .cemo { display: block; text-align: center; }
+.cqpic { max-width: 190px; margin: .4rem auto; }
+.cqpic img { width: 100%; height: auto; display: block; border: 2px solid var(--gold); border-radius: 6px; }
+.opt .cem { margin-right: .6rem; }
+.opt { min-height: 48px; }
+.cpics { grid-template-columns: 1fr 1fr; }
+.cpics .opt { flex-direction: column; justify-content: center; padding: .5rem; color: var(--ink); }
+.cpics .opt img { width: 100%; max-width: 130px; height: auto; border-radius: 5px; }
+.cpics .opt .tripic { width: 100%; max-width: 110px; }
+.cpics .opt .hexfig { width: 84px; margin: .5rem auto; }
+.opt:disabled { color: var(--ink); }
+.cnames { display: grid; gap: .5rem; max-width: 330px; margin: .7rem auto; }
+.cnames > div { display: grid; grid-template-columns: 4rem 1fr 3rem; align-items: center; gap: .7rem; }
+.cnames b { color: #8f2f22; }
+.cend { text-align: center; }
+@media (prefers-reduced-motion: reduce) { .cdot::before { animation: none !important; } .cband { transition: none; } }

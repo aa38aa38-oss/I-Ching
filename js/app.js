@@ -301,12 +301,13 @@
 
   // ---------- 學習 ----------
   function viewLearn(sub) {
-    sub = sub || "intro";
-    const tabs = [["intro", "入門"], ["trigrams", "八卦"], ["cards", "圖卡"], ["change", "變卦"], ["hexagrams", "六十四卦"]];
+    sub = sub || "course";
+    const tabs = [["course", "課程"], ["intro", "入門"], ["trigrams", "八卦"], ["cards", "圖卡"], ["change", "變卦"], ["hexagrams", "六十四卦"]];
     app.innerHTML = `
       <div class="subtabs">${tabs.map(([k, n]) => `<a href="#/learn/${k}" class="${k === sub ? "active" : ""}">${n}</a>`).join("")}</div>
       <div id="learn-body"></div>`;
     const body = app.querySelector("#learn-body");
+    if (sub === "course") window.Course.home();
     if (sub === "intro") body.innerHTML = learnIntro();
     if (sub === "trigrams") body.innerHTML = learnTrigrams();
     if (sub === "cards") body.innerHTML = learnCards();
@@ -569,7 +570,7 @@
         <a class="btn ghost small" href="#/hex/${next}">${Yi.hexByNumber(next).name} ›</a>
       </div>
       ${pictureCard(h)}
-      <p class="chg-link"><a class="btn" href="#/change/${h.n}">看${h.name}卦的 64 種變化</a></p>
+      <p class="chg-link"><a class="btn primary" href="#/course/hex/${h.n}">互動學這一卦</a> <a class="btn" href="#/change/${h.n}">看${h.name}卦的 64 種變化</a></p>
       ${textBlock(h)}`;
     window.scrollTo(0, 0);
   }
@@ -744,7 +745,7 @@
       });
     });
     app.querySelector("#export").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ app: "i-ching", version: 1, records: Store.records(), scores: Store.get("yi.scores", {}) }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ app: "i-ching", version: 1, records: Store.records(), scores: Store.get("yi.scores", {}), course: Store.get("yi.course", {}) }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `易經紀錄-${new Date().toISOString().slice(0, 10)}.json`;
@@ -761,6 +762,11 @@
         const map = new Map(Store.records().map(r => [r.id, r]));
         incoming.filter(r => r && r.id && Array.isArray(r.values) && r.values.length === 6).forEach(r => map.set(r.id, r));
         Store.set("yi.records", [...map.values()].sort((a, b) => b.time - a.time));
+        if (data.course && typeof data.course === "object") {  // 課程進度：兩邊合併，不蓋掉這台已學的
+          const mine = Store.get("yi.course", {}), merged = {};
+          ["basic", "done", "miss", "test"].forEach(k => { merged[k] = { ...data.course[k], ...mine[k] }; });
+          Store.set("yi.course", merged);
+        }
         alert(`已匯入 ${incoming.length} 筆紀錄。`);
         viewRecords();
       } catch { alert("檔案格式不正確，無法匯入。"); }
@@ -773,11 +779,12 @@
   function route() {
     leaveMethod();
     const [page, arg, extra] = location.hash.replace(/^#\/?/, "").split("/");
-    const tab = ["learn", "hex", "change"].includes(page) ? "learn" : page === "record" ? (extra === "new" ? "divine" : "records") : page === "cast" ? "divine" : (page || "divine");
+    const tab = ["learn", "hex", "change", "course"].includes(page) ? "learn" : page === "record" ? (extra === "new" ? "divine" : "records") : page === "cast" ? "divine" : (page || "divine");
     document.querySelectorAll(".tabbar a").forEach(a => a.classList.toggle("active", a.dataset.tab === tab));
     switch (page) {
       case "learn": viewLearn(arg); break;
       case "hex": viewHex(arg); break;
+      case "course": arg ? window.Course.view(arg, extra) : viewLearn("course"); break;
       case "change": viewChange(arg, extra); break;
       case "practice": viewPractice(arg); break;
       case "records": viewRecords(); break;
@@ -794,6 +801,7 @@
     if (page !== "record") window.scrollTo(0, 0);
   }
 
+  window.Course.init(app, { Store, esc, pick, shuffle, go, hexFigure, triFigure });
   window.addEventListener("hashchange", route);
   route();
 
